@@ -271,4 +271,15 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
+// Auto-adjust price: round numbers ending in 0 become X9 (e.g. 200 -> 199)
+const priceInput = document.getElementById('priceInput');
+if (priceInput) {
+  priceInput.addEventListener('blur', () => {
+    const v = Number(priceInput.value);
+    if (!isNaN(v) && v > 0 && v % 10 === 0) {
+      priceInput.value = v - 1;
+    }
+  });
+}
+
 checkAuth();

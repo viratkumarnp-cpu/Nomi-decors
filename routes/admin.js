@@ -66,6 +66,8 @@ router.post('/products', requireAdmin, upload.array('images', 100), (req, res) =
     const { name, description, price, category, stock, featured, visible, image: imageUrl } = req.body;
     const v = validateProduct({ name, price });
     if (v) return res.status(400).json({ error: v });
+    let adjPrice = Number(price);
+    if (adjPrice > 0 && adjPrice % 10 === 0) adjPrice = adjPrice - 1;
     const files = req.files || [];
     let images = [];
     if (files.length) images = files.map(f => '/uploads/' + f.filename);
@@ -76,7 +78,7 @@ router.post('/products', requireAdmin, upload.array('images', 100), (req, res) =
     const info = stmt.run(
       String(name).trim(),
       String(description || '').trim(),
-      Number(price),
+      adjPrice,
       String(category || 'General').trim() || 'General',
       image,
       JSON.stringify(images),
@@ -104,7 +106,8 @@ router.put('/products/:id', requireAdmin, upload.array('images', 100), (req, res
 
     const newName = name !== undefined ? String(name).trim() : existing.name;
     const newDesc = description !== undefined ? String(description).trim() : existing.description;
-    const newPrice = price !== undefined ? Number(price) : existing.price;
+    let newPrice = price !== undefined ? Number(price) : existing.price;
+    if (price !== undefined && newPrice > 0 && newPrice % 10 === 0) newPrice = newPrice - 1;
     const newCat = category !== undefined ? (String(category).trim() || 'General') : existing.category;
 
     // Images
