@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nomi Decors — Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body>
+  <!-- Login -->
+  <div class="login-wrap" id="loginWrap">
+    <div class="login-card">
+      <h1>Admin Panel</h1>
+      <p>Sign in to manage Nomi Decors products.</p>
+      <form id="loginForm">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" name="username" required autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" name="password" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn btn-full">Sign In</button>
+        <div class="err" id="loginErr"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin -->
+  <div class="admin" id="adminWrap">
+    <div class="topbar">
+      <div class="container topbar-inner">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <img src="/logo.png" alt="Nomi Decors" style="height:60px;width:auto;" />
+          <div>
+            <h1 style="font-size:16px;">Admin Panel</h1>
+            <div class="meta" id="adminUser"></div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-outline btn-sm" id="refreshBtn">Refresh</button>
+          <button class="btn btn-outline btn-sm" id="logoutBtn">Logout</button>
+        </div>
+      </div>
+    </div>
+    <div class="container">
+      <div class="stats">
+        <div class="stat"><div class="stat-label">Total Products</div><div class="stat-value" id="stTotal">0</div></div>
+        <div class="stat"><div class="stat-label">Visible</div><div class="stat-value" id="stVisible">0</div></div>
+        <div class="stat"><div class="stat-label">Hidden</div><div class="stat-value" id="stHidden">0</div></div>
+      </div>
+      <div class="toolbar">
+        <input class="search" id="adminSearch" placeholder="Search products..." />
+        <button class="btn" id="addProductBtn">+ Add Product</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Image</th>
+              <th>Name</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Visible</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="productTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product modal -->
+  <div class="modal-overlay" id="productModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modalTitle">Add Product</h2>
+        <button class="close-btn" id="closeModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="productForm" enctype="multipart/form-data">
+          <input type="hidden" name="id" />
+          <div class="form-group">
+            <label>Product Name</label>
+            <input type="text" name="name" required />
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea name="description"></textarea>
+          </div>
+          <div class="grid2">
+            <div class="form-group">
+              <label>Price (INR)</label>
+              <input type="number" name="price" step="0.01" min="0" required />
+            </div>
+            <div class="form-group">
+              <label>Category</label>
+              <select name="category">
+                <option value="ANIME">ANIME</option>
+                <option value="FOOTBALL">FOOTBALL</option>
+                <option value="CRICKET">CRICKET</option>
+                <option value="CARS">CARS</option>
+                <option value="F1">F1</option>
+                <option value="MOTO SPORTS">MOTO SPORTS</option>
+                <option value="MINIMALIST">MINIMALIST</option>
+                <option value="CARTOON">CARTOON</option>
+                <option value="LUXURY">LUXURY</option>
+                <option value="TYPOGRAPHY">TYPOGRAPHY</option>
+                <option value="VINTAGE">VINTAGE</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="form-group">
+              <label>Stock Quantity</label>
+              <input type="number" name="stock" min="0" value="0" />
+            </div>
+            <div class="form-group">
+              <label>Image URL (optional if uploading)</label>
+              <input type="text" name="image" placeholder="/uploads/..." />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Upload Image</label>
+            <input type="file" name="imageFile" accept="image/*" />
+            <img id="imgPreview" class="preview-img" style="display:none;" />
+          </div>
+          <div class="checkbox-row">
+            <label><input type="checkbox" name="visible" checked /> Visible</label>
+          </div>
+        </form>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" id="cancelModal">Cancel</button>
+        <button class="btn" id="saveProductBtn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+const express = require('express');
+const bcrypt = require('bcrypt');
+const { db } = require('../config/db');
+const { requireAdmin } = require('../middleware/auth');
+const { upload } = require('../middleware/upload');
+
+const router = express.Router();
+
+// Login
+router.post('/login', async (req, res) => {
+  try {
+    const { username, password } = req.body || {};
+    if (!username || !password) return res.status(400).json({ error: 'Username and password required' });
+    const admin = db.prepare('SELECT * FROM admins WHERE username = ?').get(username);
+    if (!admin) return res.status(401).json({ error: 'Invalid credentials' });
+    const ok = await bcrypt.compare(password, admin.password_hash);
+    if (!ok) return res.status(401).json({ error: 'Invalid credentials' });
+    req.session.admin = true;
+    req.session.adminId = admin.id;
+    req.session.adminUsername = admin.username;
+    res.json({ success: true, username: admin.username });
+  } catch (e) {
+    res.status(500).json({ error: 'Login failed' });
+  }
+});
+
+router.post('/logout', (req, res) => {
+  req.session.destroy(() => {
+    res.json({ success: true });
+  });
+});
+
+router.get('/me', (req, res) => {
+  if (req.session && req.session.admin) {
+    return res.json({ authenticated: true, username: req.session.adminUsername });
+  }
+  res.json({ authenticated: false });
+});
+
+// Stats
+router.get('/stats', requireAdmin, (_req, res) => {
+  try {
+    const total = db.prepare('SELECT COUNT(*) AS c FROM products').get().c;
+    const visible = db.prepare('SELECT COUNT(*) AS c FROM products WHERE visible = 1').get().c;
+    const hidden = db.prepare('SELECT COUNT(*) AS c FROM products WHERE visible = 0').get().c;
+    const featured = db.prepare('SELECT COUNT(*) AS c FROM products WHERE featured = 1').get().c;
+    res.json({ total, visible, hidden, featured });
+  } catch (e) {
+    res.status(500).json({ error: 'Failed to load stats' });
+  }
+});
+
+// List all products
+router.get('/products', requireAdmin, (_req, res) => {
+  try {
+    const rows = db.prepare('SELECT * FROM products ORDER BY created_at DESC').all();
+    res.json(rows.map(normalize));
+  } catch (e) {
+    res.status(500).json({ error: 'Failed to load products' });
+  }
+});
+
+// Create product
+router.post('/products', requireAdmin, upload.single('image'), (req, res) => {
+  try {
+    const { name, description, price, category, stock, featured, visible } = req.body;
+    const v = validateProduct({ name, price });
+    if (v) return res.status(400).json({ error: v });
+    const image = req.file ? '/uploads/' + req.file.filename : (req.body.image || '');
+    const stmt = db.prepare(`INSERT INTO products (name, description, price, category, image, stock, featured, visible, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))`);
+    const info = stmt.run(
+      String(name).trim(),
+      String(description || '').trim(),
+      Number(price),
+      String(category || 'General').trim() || 'General',
+      image,
+      parseInt(stock, 10) || 0,
+      featured === 'true' || featured === '1' || featured === true ? 1 : 0,
+      visible === 'false' || visible === '0' ? 0 : 1
+    );
+    const row = db.prepare('SELECT * FROM products WHERE id = ?').get(info.lastInsertRowid);
+    res.status(201).json(normalize(row));
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ error: 'Failed to create product' });
+  }
+});
+
+// Update product
+router.put('/products/:id', requireAdmin, upload.single('image'), (req, res) => {
+  try {
+    const id = req.params.id;
+    const existing = db.prepare('SELECT * FROM products WHERE id = ?').get(id);
+    if (!existing) return res.status(404).json({ error: 'Not found' });
+    const { name, description, price, category, stock, featured, visible, image: imageUrl } = req.body;
+    if (name !== undefined && !String(name).trim()) return res.status(400).json({ error: 'Name required' });
+    if (price !== undefined && (isNaN(Number(price)) || Number(price) < 0)) return res.status(400).json({ error: 'Invalid price' });
+
+    const newName = name !== undefined ? String(name).trim() : existing.name;
+    const newDesc = description !== undefined ? String(description).trim() : existing.description;
+    const newPrice = price !== undefined ? Number(price) : existing.price;
+    const newCat = category !== undefined ? (String(category).trim() || 'General') : existing.category;
+    let newImage = existing.image;
+    if (req.file) newImage = '/uploads/' + req.file.filename;
+    else if (imageUrl !== undefined && String(imageUrl).trim() !== '') newImage = String(imageUrl).trim();
+    const newStock = stock !== undefined ? (parseInt(stock, 10) || 0) : existing.stock;
+    const newFeatured = featured !== undefined ? (featured === 'true' || featured === '1' || featured === true ? 1 : 0) : existing.featured;
+    const newVisible = visible !== undefined ? (visible === 'false' || visible === '0' ? 0 : 1) : existing.visible;
+
+    db.prepare(`UPDATE products SET name=?, description=?, price=?, category=?, image=?, stock=?, featured=?, visible=?, updated_at=datetime('now') WHERE id=?`)
+      .run(newName, newDesc, newPrice, newCat, newImage, newStock, newFeatured, newVisible, id);
+    const row = db.prepare('SELECT * FROM products WHERE id = ?').get(id);
+    res.json(normalize(row));
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ error: 'Failed to update product' });
+  }
+});
+
+// Delete product
+router.delete('/products/:id', requireAdmin, (req, res) => {
+  try {
+    const info = db.prepare('DELETE FROM products WHERE id = ?').run(req.params.id);
+    if (info.changes === 0) return res.status(404).json({ error: 'Not found' });
+    res.json({ success: true });
+  } catch (e) {
+    res.status(500).json({ error: 'Failed to delete product' });
+  }
+});
+
+function validateProduct({ name, price }) {
+  if (!name || !String(name).trim()) return 'Product name is required';
+  if (price === undefined || price === '' || isNaN(Number(price)) || Number(price) < 0) return 'Valid price is required';
+  return null;
+}
+
+function normalize(p) {
+  return {
+    id: p.id,
+    name: p.name,
+    description: p.description,
+    price: p.price,
+    category: p.category,
+    image: p.image,
+    stock: p.stock,
+    featured: !!p.featured,
+    visible: !!p.visible,
+    createdAt: p.created_at,
+    updatedAt: p.updated_at
+  };
+}
+
+module.exports = router;
