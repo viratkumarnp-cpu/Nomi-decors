@@ -1,7 +1,7 @@
 const express = require('express');
 const bcrypt = require('bcrypt');
 const { db } = require('../config/db');
-const { requireAdmin } = require('../middleware/auth');
+const { requireAdmin, signToken, setAuthCookie, clearAuthCookie, getToken, verifyToken } = require('../middleware/auth');
 const { upload } = require('../middleware/upload');
 
 const router = express.Router();
@@ -15,9 +15,8 @@ router.post('/login', async (req, res) => {
     if (!admin) return res.status(401).json({ error: 'Invalid credentials' });
     const ok = await bcrypt.compare(password, admin.password_hash);
     if (!ok) return res.status(401).json({ error: 'Invalid credentials' });
-    req.session.admin = true;
-    req.session.adminId = admin.id;
-    req.session.adminUsername = admin.username;
+    const token = signToken({ admin: true, id: admin.id, username: admin.username });
+    setAuthCookie(res, token);
     res.json({ success: true, username: admin.username });
   } catch (e) {
     res.status(500).json({ error: 'Login failed' });
@@ -25,14 +24,15 @@ router.post('/login', async (req, res) => {
 });
 
 router.post('/logout', (req, res) => {
-  req.session.destroy(() => {
-    res.json({ success: true });
-  });
+  clearAuthCookie(res);
+  res.json({ success: true });
 });
 
 router.get('/me', (req, res) => {
-  if (req.session && req.session.admin) {
-    return res.json({ authenticated: true, username: req.session.adminUsername });
+  const token = getToken(req);
+  const decoded = token ? verifyToken(token) : null;
+  if (decoded && decoded.admin === true) {
+    return res.json({ authenticated: true, username: decoded.username });
   }
   res.json({ authenticated: false });
 });
