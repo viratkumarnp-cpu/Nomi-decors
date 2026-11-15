@@ -61,7 +61,7 @@ router.get('/products', requireAdmin, (_req, res) => {
 });
 
 // Create product
-router.post('/products', requireAdmin, upload.array('images', 10), (req, res) => {
+router.post('/products', requireAdmin, upload.array('images', 100), (req, res) => {
   try {
     const { name, description, price, category, stock, featured, visible, image: imageUrl } = req.body;
     const v = validateProduct({ name, price });
@@ -93,7 +93,7 @@ router.post('/products', requireAdmin, upload.array('images', 10), (req, res) =>
 });
 
 // Update product
-router.put('/products/:id', requireAdmin, upload.array('images', 10), (req, res) => {
+router.put('/products/:id', requireAdmin, upload.array('images', 100), (req, res) => {
   try {
     const id = req.params.id;
     const existing = db.prepare('SELECT * FROM products WHERE id = ?').get(id);
