@@ -177,8 +177,11 @@ function renderCartItems() {
   wrap.querySelectorAll('[data-dec]').forEach(b => b.addEventListener('click', () => changeQty(Number(b.dataset.dec), -1)));
   wrap.querySelectorAll('[data-rem]').forEach(b => b.addEventListener('click', () => removeItem(Number(b.dataset.rem))));
   const subtotal = cart.reduce((a, b) => a + b.price * b.qty, 0);
+  const codCharge = 50;
+  const total = subtotal + codCharge;
   el('subtotal').textContent = money(subtotal);
-  el('total').textContent = money(subtotal);
+  el('codCharge').textContent = money(codCharge);
+  el('total').textContent = money(total);
 }
 
 function changeQty(id, delta) {
@@ -217,8 +220,12 @@ function generateMessage({ name, mobile, address }) {
   cart.forEach(item => {
     lines.push(`- ${item.name} x ${item.qty} — ${money(item.price)} each = ${money(item.price * item.qty)}`);
   });
-  const total = cart.reduce((a, b) => a + b.price * b.qty, 0);
+  const subtotal = cart.reduce((a, b) => a + b.price * b.qty, 0);
+  const codCharge = 50;
+  const total = subtotal + codCharge;
   lines.push('');
+  lines.push(`Subtotal: ${money(subtotal)}`);
+  lines.push(`COD Charge: ${money(codCharge)} (extra for Cash on Delivery)`);
   lines.push(`Total Amount: ${money(total)}`);
   lines.push('');
   lines.push('Customer Details:');
