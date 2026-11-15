@@ -127,9 +127,9 @@
             </div>
           </div>
           <div class="form-group">
-            <label>Upload Image</label>
-            <input type="file" name="imageFile" accept="image/*" />
-            <img id="imgPreview" class="preview-img" style="display:none;" />
+            <label>Upload Images (multiple)</label>
+            <input type="file" name="imageFile" accept="image/*" multiple />
+            <div id="imgPreviewWrap" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"></div>
           </div>
           <div class="checkbox-row">
             <label><input type="checkbox" name="visible" checked /> Visible</label>

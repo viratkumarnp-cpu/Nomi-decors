@@ -61,20 +61,25 @@ router.get('/products', requireAdmin, (_req, res) => {
 });
 
 // Create product
-router.post('/products', requireAdmin, upload.single('image'), (req, res) => {
+router.post('/products', requireAdmin, upload.array('images', 10), (req, res) => {
   try {
-    const { name, description, price, category, stock, featured, visible } = req.body;
+    const { name, description, price, category, stock, featured, visible, image: imageUrl } = req.body;
     const v = validateProduct({ name, price });
     if (v) return res.status(400).json({ error: v });
-    const image = req.file ? '/uploads/' + req.file.filename : (req.body.image || '');
-    const stmt = db.prepare(`INSERT INTO products (name, description, price, category, image, stock, featured, visible, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))`);
+    const files = req.files || [];
+    let images = [];
+    if (files.length) images = files.map(f => '/uploads/' + f.filename);
+    else if (imageUrl && String(imageUrl).trim() !== '') images = [String(imageUrl).trim()];
+    const image = images[0] || '';
+    const stmt = db.prepare(`INSERT INTO products (name, description, price, category, image, images, stock, featured, visible, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))`);
     const info = stmt.run(
       String(name).trim(),
       String(description || '').trim(),
       Number(price),
       String(category || 'General').trim() || 'General',
       image,
+      JSON.stringify(images),
       parseInt(stock, 10) || 0,
       featured === 'true' || featured === '1' || featured === true ? 1 : 0,
       visible === 'false' || visible === '0' ? 0 : 1
@@ -88,7 +93,7 @@ router.post('/products', requireAdmin, upload.single('image'), (req, res) => {
 });
 
 // Update product
-router.put('/products/:id', requireAdmin, upload.single('image'), (req, res) => {
+router.put('/products/:id', requireAdmin, upload.array('images', 10), (req, res) => {
   try {
     const id = req.params.id;
     const existing = db.prepare('SELECT * FROM products WHERE id = ?').get(id);
@@ -101,15 +106,26 @@ router.put('/products/:id', requireAdmin, upload.single('image'), (req, res) => 
     const newDesc = description !== undefined ? String(description).trim() : existing.description;
     const newPrice = price !== undefined ? Number(price) : existing.price;
     const newCat = category !== undefined ? (String(category).trim() || 'General') : existing.category;
-    let newImage = existing.image;
-    if (req.file) newImage = '/uploads/' + req.file.filename;
-    else if (imageUrl !== undefined && String(imageUrl).trim() !== '') newImage = String(imageUrl).trim();
+
+    // Images
+    const files = req.files || [];
+    let newImages;
+    if (files.length) {
+      newImages = files.map(f => '/uploads/' + f.filename);
+    } else if (imageUrl !== undefined && String(imageUrl).trim() !== '') {
+      newImages = [String(imageUrl).trim()];
+    } else {
+      try { newImages = JSON.parse(existing.images || '[]'); } catch { newImages = existing.image ? [existing.image] : []; }
+    }
+    if (!Array.isArray(newImages)) newImages = [];
+    const newImage = newImages[0] || existing.image || '';
+
     const newStock = stock !== undefined ? (parseInt(stock, 10) || 0) : existing.stock;
     const newFeatured = featured !== undefined ? (featured === 'true' || featured === '1' || featured === true ? 1 : 0) : existing.featured;
     const newVisible = visible !== undefined ? (visible === 'false' || visible === '0' ? 0 : 1) : existing.visible;
 
-    db.prepare(`UPDATE products SET name=?, description=?, price=?, category=?, image=?, stock=?, featured=?, visible=?, updated_at=datetime('now') WHERE id=?`)
-      .run(newName, newDesc, newPrice, newCat, newImage, newStock, newFeatured, newVisible, id);
+    db.prepare(`UPDATE products SET name=?, description=?, price=?, category=?, image=?, images=?, stock=?, featured=?, visible=?, updated_at=datetime('now') WHERE id=?`)
+      .run(newName, newDesc, newPrice, newCat, newImage, JSON.stringify(newImages), newStock, newFeatured, newVisible, id);
     const row = db.prepare('SELECT * FROM products WHERE id = ?').get(id);
     res.json(normalize(row));
   } catch (e) {
@@ -136,13 +152,17 @@ function validateProduct({ name, price }) {
 }
 
 function normalize(p) {
+  let images = [];
+  try { images = JSON.parse(p.images || '[]'); } catch { images = []; }
+  if (!images.length && p.image) images = [p.image];
   return {
     id: p.id,
     name: p.name,
     description: p.description,
     price: p.price,
     category: p.category,
-    image: p.image,
+    image: images[0] || p.image || '',
+    images,
     stock: p.stock,
     featured: !!p.featured,
     visible: !!p.visible,

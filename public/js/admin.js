@@ -120,8 +120,7 @@ function closeModal() {
   el('productModal').classList.remove('open');
   editingId = null;
   el('productForm').reset();
-  el('imgPreview').style.display = 'none';
-  el('imgPreview').src = '';
+  el('imgPreviewWrap').innerHTML = '';
 }
 el('closeModal').addEventListener('click', closeModal);
 el('cancelModal').addEventListener('click', closeModal);
@@ -147,17 +146,31 @@ function openEdit(id) {
   f.querySelector('[name="stock"]').value = p.stock;
   f.querySelector('[name="image"]').value = p.image || '';
   f.querySelector('[name="visible"]').checked = !!p.visible;
-  if (p.image) { el('imgPreview').src = p.image; el('imgPreview').style.display = 'block'; }
+  const wrap = el('imgPreviewWrap');
+  wrap.innerHTML = '';
+  (p.images || (p.image ? [p.image] : [])).forEach(src => {
+    const img = document.createElement('img');
+    img.className = 'preview-img';
+    img.style.width = '80px';
+    img.style.height = '80px';
+    img.src = src;
+    wrap.appendChild(img);
+  });
   openModal('Edit Product');
 }
 
 // Image preview
 el('productForm').querySelector('[name="imageFile"]').addEventListener('change', (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const url = URL.createObjectURL(file);
-  el('imgPreview').src = url;
-  el('imgPreview').style.display = 'block';
+  const wrap = el('imgPreviewWrap');
+  wrap.innerHTML = '';
+  for (const file of e.target.files) {
+    const img = document.createElement('img');
+    img.className = 'preview-img';
+    img.style.width = '80px';
+    img.style.height = '80px';
+    img.src = URL.createObjectURL(file);
+    wrap.appendChild(img);
+  }
 });
 
 el('saveProductBtn').addEventListener('click', async () => {
@@ -188,7 +201,7 @@ el('saveProductBtn').addEventListener('click', async () => {
   clean.append('featured', 'false');
   clean.append('visible', f.querySelector('[name="visible"]').checked ? 'true' : 'false');
   if (fileInput.files.length) {
-    clean.append('image', fileInput.files[0]);
+    for (const f of fileInput.files) clean.append('images', f);
   } else {
     clean.append('image', fd.get('image') || '');
   }

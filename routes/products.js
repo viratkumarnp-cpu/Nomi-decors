@@ -48,13 +48,17 @@ router.get('/:id', (req, res) => {
 });
 
 function normalize(p) {
+  let images = [];
+  try { images = JSON.parse(p.images || '[]'); } catch { images = []; }
+  if (!images.length && p.image) images = [p.image];
   return {
     id: p.id,
     name: p.name,
     description: p.description,
     price: p.price,
     category: p.category,
-    image: p.image,
+    image: images[0] || p.image || '',
+    images,
     stock: p.stock,
     featured: !!p.featured,
     visible: !!p.visible,

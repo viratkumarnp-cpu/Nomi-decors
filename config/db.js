@@ -30,6 +30,7 @@ function initSchema() {
       price REAL NOT NULL,
       category TEXT DEFAULT 'General',
       image TEXT DEFAULT '',
+      images TEXT DEFAULT '[]',
       stock INTEGER NOT NULL DEFAULT 0,
       featured INTEGER NOT NULL DEFAULT 0,
       visible INTEGER NOT NULL DEFAULT 1,
@@ -40,5 +41,13 @@ function initSchema() {
 }
 
 initSchema();
+
+// Migrate existing DBs: add images column if missing
+try {
+  const cols = db.prepare("PRAGMA table_info(products)").all().map(c => c.name);
+  if (!cols.includes('images')) {
+    db.exec("ALTER TABLE products ADD COLUMN images TEXT DEFAULT '[]'");
+  }
+} catch (e) {}
 
 module.exports = { db, initSchema };
