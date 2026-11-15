@@ -1,6 +1,7 @@
 const API = '/api/admin';
 let products = [];
 let editingId = null;
+let selectedFiles = [];
 
 const el = (id) => document.getElementById(id);
 
@@ -127,6 +128,7 @@ el('cancelModal').addEventListener('click', closeModal);
 
 el('addProductBtn').addEventListener('click', () => {
   editingId = null;
+  selectedFiles = [];
   el('productForm').reset();
   el('productForm').querySelector('[name="visible"]').checked = true;
   el('productForm').querySelector('[name="stock"]').value = 0;
@@ -137,6 +139,7 @@ function openEdit(id) {
   const p = products.find(x => x.id === id);
   if (!p) return;
   editingId = id;
+  selectedFiles = [];
   const f = el('productForm');
   f.querySelector('[name="id"]').value = p.id;
   f.querySelector('[name="name"]').value = p.name;
@@ -144,7 +147,7 @@ function openEdit(id) {
   f.querySelector('[name="price"]').value = p.price;
   f.querySelector('[name="category"]').value = p.category || '';
   f.querySelector('[name="stock"]').value = p.stock;
-  f.querySelector('[name="image"]').value = p.image || '';
+  f.querySelector('[name="image"]').value = '';
   f.querySelector('[name="visible"]').checked = !!p.visible;
   const wrap = el('imgPreviewWrap');
   wrap.innerHTML = '';
@@ -160,17 +163,50 @@ function openEdit(id) {
 }
 
 // Image preview
-el('productForm').querySelector('[name="imageFile"]').addEventListener('change', (e) => {
+function renderSelectedPreviews() {
   const wrap = el('imgPreviewWrap');
   wrap.innerHTML = '';
-  for (const file of e.target.files) {
+  selectedFiles.forEach((file, idx) => {
+    const box = document.createElement('div');
+    box.style.position = 'relative';
+    box.style.display = 'inline-block';
     const img = document.createElement('img');
     img.className = 'preview-img';
     img.style.width = '80px';
     img.style.height = '80px';
     img.src = URL.createObjectURL(file);
-    wrap.appendChild(img);
+    const rm = document.createElement('button');
+    rm.type = 'button';
+    rm.textContent = '×';
+    rm.style.position = 'absolute';
+    rm.style.top = '0';
+    rm.style.right = '0';
+    rm.style.background = 'rgba(0,0,0,0.6)';
+    rm.style.color = '#fff';
+    rm.style.border = 'none';
+    rm.style.borderRadius = '50%';
+    rm.style.width = '20px';
+    rm.style.height = '20px';
+    rm.style.cursor = 'pointer';
+    rm.addEventListener('click', () => {
+      selectedFiles.splice(idx, 1);
+      renderSelectedPreviews();
+    });
+    box.appendChild(img);
+    box.appendChild(rm);
+    wrap.appendChild(box);
+  });
+}
+
+el('productForm').querySelector('[name="imageFile"]').addEventListener('change', (e) => {
+  for (const file of e.target.files) {
+    // avoid duplicates by name+size
+    if (!selectedFiles.some(f => f.name === file.name && f.size === file.size)) {
+      selectedFiles.push(file);
+    }
   }
+  e.target.value = ''; // reset so same file can be re-selected
+  renderSelectedPreviews();
 });
 
 el('saveProductBtn').addEventListener('click', async () => {
@@ -200,8 +236,8 @@ el('saveProductBtn').addEventListener('click', async () => {
   clean.append('stock', fd.get('stock') || 0);
   clean.append('featured', 'false');
   clean.append('visible', f.querySelector('[name="visible"]').checked ? 'true' : 'false');
-  if (fileInput.files.length) {
-    for (const f of fileInput.files) clean.append('images', f);
+  if (selectedFiles.length) {
+    for (const file of selectedFiles) clean.append('images', file);
   } else {
     clean.append('image', fd.get('image') || '');
   }
