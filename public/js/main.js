@@ -177,11 +177,14 @@ function renderCartItems() {
   wrap.querySelectorAll('[data-dec]').forEach(b => b.addEventListener('click', () => changeQty(Number(b.dataset.dec), -1)));
   wrap.querySelectorAll('[data-rem]').forEach(b => b.addEventListener('click', () => removeItem(Number(b.dataset.rem))));
   const subtotal = cart.reduce((a, b) => a + b.price * b.qty, 0);
-  const codCharge = 50;
+  const method = (el('paymentMethod') && el('paymentMethod').value) || 'cod';
+  const codCharge = method === 'cod' ? 50 : 0;
   const total = subtotal + codCharge;
   el('subtotal').textContent = money(subtotal);
   el('codCharge').textContent = money(codCharge);
   el('total').textContent = money(total);
+  const codRow = el('codRow');
+  if (codRow) codRow.style.display = codCharge ? '' : 'none';
 }
 
 function changeQty(id, delta) {
@@ -221,11 +224,13 @@ function generateMessage({ name, mobile, address }) {
     lines.push(`- ${item.name} x ${item.qty} — ${money(item.price)} each = ${money(item.price * item.qty)}`);
   });
   const subtotal = cart.reduce((a, b) => a + b.price * b.qty, 0);
-  const codCharge = 50;
+  const method = (el('paymentMethod') && el('paymentMethod').value) || 'cod';
+  const codCharge = method === 'cod' ? 50 : 0;
   const total = subtotal + codCharge;
   lines.push('');
+  lines.push(`Payment Method: ${method === 'cod' ? 'Cash on Delivery (COD)' : 'Prepaid'}`);
   lines.push(`Subtotal: ${money(subtotal)}`);
-  lines.push(`COD Charge: ${money(codCharge)} (extra for Cash on Delivery)`);
+  if (codCharge) lines.push(`COD Charge: ${money(codCharge)} (extra for Cash on Delivery)`);
   lines.push(`Total Amount: ${money(total)}`);
   lines.push('');
   lines.push('Customer Details:');
@@ -295,6 +300,10 @@ el('igBtn').addEventListener('click', () => {
   });
   window.addEventListener('mouseleave', () => { glow.classList.remove('active'); active = false; });
 })();
+
+// Payment method change recalculates totals
+const pmSel = el('paymentMethod');
+if (pmSel) pmSel.addEventListener('change', renderCartItems);
 
 // Copy phone number
 document.querySelectorAll('.copy-phone').forEach(btn => {
