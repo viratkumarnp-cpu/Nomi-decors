@@ -1,53 +1,47 @@
-const { DatabaseSync } = require('node:sqlite');
-const fs = require('fs');
-const path = require('path');
+const { createClient } = require('@libsql/client');
 
-let dbPath = process.env.DB_PATH || './data/nomi.db';
-// Vercel serverless: use ephemeral /tmp for writable storage
-if (process.env.VERCEL) {
-  dbPath = '/tmp/nomi.db';
-}
-const resolved = path.resolve(__dirname, '..', dbPath.replace(/^\.\//, ''));
-const dir = path.dirname(resolved);
-if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+const url = process.env.TURSO_DATABASE_URL || 'file:./data/nomi.db';
+const authToken = process.env.TURSO_AUTH_TOKEN;
 
-const db = new DatabaseSync(resolved);
-db.exec('PRAGMA journal_mode = WAL;');
-db.exec('PRAGMA foreign_keys = ON;');
+const client = createClient({ url, authToken });
 
-function initSchema() {
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS admins (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      username TEXT UNIQUE NOT NULL,
-      password_hash TEXT NOT NULL,
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
-    CREATE TABLE IF NOT EXISTS products (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      name TEXT NOT NULL,
-      description TEXT DEFAULT '',
-      price REAL NOT NULL,
-      category TEXT DEFAULT 'General',
-      image TEXT DEFAULT '',
-      images TEXT DEFAULT '[]',
-      stock INTEGER NOT NULL DEFAULT 0,
-      featured INTEGER NOT NULL DEFAULT 0,
-      visible INTEGER NOT NULL DEFAULT 1,
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
-  `);
+async function initSchema() {
+  await client.execute(`CREATE TABLE IF NOT EXISTS admins (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT UNIQUE NOT NULL,
+    password_hash TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`);
+  await client.execute(`CREATE TABLE IF NOT EXISTS products (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    description TEXT DEFAULT '',
+    price REAL NOT NULL,
+    category TEXT DEFAULT 'General',
+    image TEXT DEFAULT '',
+    images TEXT DEFAULT '[]',
+    stock INTEGER NOT NULL DEFAULT 0,
+    featured INTEGER NOT NULL DEFAULT 0,
+    visible INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`);
 }
 
-initSchema();
+// Run schema init (best-effort, non-blocking for module load)
+initSchema().catch(e => console.error('Schema init error:', e));
 
-// Migrate existing DBs: add images column if missing
-try {
-  const cols = db.prepare("PRAGMA table_info(products)").all().map(c => c.name);
-  if (!cols.includes('images')) {
-    db.exec("ALTER TABLE products ADD COLUMN images TEXT DEFAULT '[]'");
-  }
-} catch (e) {}
+async function all(sql, args = []) {
+  const res = await client.execute({ sql, args });
+  return res.rows;
+}
+async function get(sql, args = []) {
+  const res = await client.execute({ sql, args });
+  return res.rows[0] || null;
+}
+async function run(sql, args = []) {
+  const res = await client.execute({ sql, args });
+  return { changes: res.rowsAffected, lastInsertRowid: Number(res.lastInsertRowid) };
+}
 
-module.exports = { db, initSchema };
+module.exports = { client, all, get, run, initSchema };

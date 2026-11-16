@@ -1,9 +1,9 @@
 const express = require('express');
-const { db } = require('../config/db');
+const { all, get } = require('../config/db');
 
 const router = express.Router();
 
-router.get('/', (req, res) => {
+router.get('/', async (req, res) => {
   try {
     const { category, search, featured } = req.query;
     let sql = 'SELECT * FROM products WHERE visible = 1';
@@ -20,26 +20,27 @@ router.get('/', (req, res) => {
     if (featured === '1') {
       sql += ' AND featured = 1';
     }
-    sql += ' ORDER BY featured DESC, created_at DESC';
-    const rows = db.prepare(sql).all(...params);
+    sql += ' ORDER BY created_at DESC';
+    const rows = await all(sql, params);
     res.json(rows.map(normalize));
   } catch (e) {
+    console.error(e);
     res.status(500).json({ error: 'Failed to load products' });
   }
 });
 
-router.get('/categories', (_req, res) => {
+router.get('/categories', async (_req, res) => {
   try {
-    const rows = db.prepare("SELECT DISTINCT category FROM products WHERE visible = 1 ORDER BY category").all();
+    const rows = await all("SELECT DISTINCT category FROM products WHERE visible = 1 ORDER BY category");
     res.json(rows.map(r => r.category));
   } catch (e) {
     res.status(500).json({ error: 'Failed to load categories' });
   }
 });
 
-router.get('/:id', (req, res) => {
+router.get('/:id', async (req, res) => {
   try {
-    const row = db.prepare('SELECT * FROM products WHERE id = ? AND visible = 1').get(req.params.id);
+    const row = await get('SELECT * FROM products WHERE id = ? AND visible = 1', [req.params.id]);
     if (!row) return res.status(404).json({ error: 'Not found' });
     res.json(normalize(row));
   } catch (e) {

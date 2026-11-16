@@ -1,8 +1,8 @@
 const express = require('express');
 const bcrypt = require('bcrypt');
-const { db } = require('../config/db');
+const { all, get, run } = require('../config/db');
 const { requireAdmin, signToken, setAuthCookie, clearAuthCookie, getToken, verifyToken } = require('../middleware/auth');
-const { upload } = require('../middleware/upload');
+const { upload, uploadToCloudinary } = require('../middleware/upload');
 
 const router = express.Router();
 
@@ -11,7 +11,7 @@ router.post('/login', async (req, res) => {
   try {
     const { username, password } = req.body || {};
     if (!username || !password) return res.status(400).json({ error: 'Username and password required' });
-    const admin = db.prepare('SELECT * FROM admins WHERE username = ?').get(username);
+    const admin = await get('SELECT * FROM admins WHERE username = ?', [username]);
     if (!admin) return res.status(401).json({ error: 'Invalid credentials' });
     const ok = await bcrypt.compare(password, admin.password_hash);
     if (!ok) return res.status(401).json({ error: 'Invalid credentials' });
@@ -38,12 +38,12 @@ router.get('/me', (req, res) => {
 });
 
 // Stats
-router.get('/stats', requireAdmin, (_req, res) => {
+router.get('/stats', requireAdmin, async (_req, res) => {
   try {
-    const total = db.prepare('SELECT COUNT(*) AS c FROM products').get().c;
-    const visible = db.prepare('SELECT COUNT(*) AS c FROM products WHERE visible = 1').get().c;
-    const hidden = db.prepare('SELECT COUNT(*) AS c FROM products WHERE visible = 0').get().c;
-    const featured = db.prepare('SELECT COUNT(*) AS c FROM products WHERE featured = 1').get().c;
+    const total = (await get('SELECT COUNT(*) AS c FROM products')).c;
+    const visible = (await get('SELECT COUNT(*) AS c FROM products WHERE visible = 1')).c;
+    const hidden = (await get('SELECT COUNT(*) AS c FROM products WHERE visible = 0')).c;
+    const featured = (await get('SELECT COUNT(*) AS c FROM products WHERE featured = 1')).c;
     res.json({ total, visible, hidden, featured });
   } catch (e) {
     res.status(500).json({ error: 'Failed to load stats' });
@@ -51,9 +51,9 @@ router.get('/stats', requireAdmin, (_req, res) => {
 });
 
 // List all products
-router.get('/products', requireAdmin, (_req, res) => {
+router.get('/products', requireAdmin, async (_req, res) => {
   try {
-    const rows = db.prepare('SELECT * FROM products ORDER BY created_at DESC').all();
+    const rows = await all('SELECT * FROM products ORDER BY created_at DESC');
     res.json(rows.map(normalize));
   } catch (e) {
     res.status(500).json({ error: 'Failed to load products' });
@@ -61,7 +61,7 @@ router.get('/products', requireAdmin, (_req, res) => {
 });
 
 // Create product
-router.post('/products', requireAdmin, upload.array('images', 100), (req, res) => {
+router.post('/products', requireAdmin, upload.array('images', 100), async (req, res) => {
   try {
     const { name, description, price, category, stock, featured, visible, image: imageUrl } = req.body;
     const v = validateProduct({ name, price });
@@ -70,23 +70,19 @@ router.post('/products', requireAdmin, upload.array('images', 100), (req, res) =
     if (adjPrice > 0 && adjPrice % 10 === 0) adjPrice = adjPrice - 1;
     const files = req.files || [];
     let images = [];
-    if (files.length) images = files.map(f => '/uploads/' + f.filename);
-    else if (imageUrl && String(imageUrl).trim() !== '') images = [String(imageUrl).trim()];
+    if (files.length) {
+      for (const f of files) {
+        const url = await uploadToCloudinary(f);
+        images.push(url);
+      }
+    } else if (imageUrl && String(imageUrl).trim() !== '') {
+      images = [String(imageUrl).trim()];
+    }
     const image = images[0] || '';
-    const stmt = db.prepare(`INSERT INTO products (name, description, price, category, image, images, stock, featured, visible, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))`);
-    const info = stmt.run(
-      String(name).trim(),
-      String(description || '').trim(),
-      adjPrice,
-      String(category || 'General').trim() || 'General',
-      image,
-      JSON.stringify(images),
-      parseInt(stock, 10) || 0,
-      featured === 'true' || featured === '1' || featured === true ? 1 : 0,
-      visible === 'false' || visible === '0' ? 0 : 1
-    );
-    const row = db.prepare('SELECT * FROM products WHERE id = ?').get(info.lastInsertRowid);
+    const info = await run(`INSERT INTO products (name, description, price, category, image, images, stock, featured, visible, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))`,
+      [String(name).trim(), String(description || '').trim(), adjPrice, String(category || 'General').trim() || 'General', image, JSON.stringify(images), parseInt(stock, 10) || 0, featured === 'true' || featured === '1' || featured === true ? 1 : 0, visible === 'false' || visible === '0' ? 0 : 1]);
+    const row = await get('SELECT * FROM products WHERE id = ?', [info.lastInsertRowid]);
     res.status(201).json(normalize(row));
   } catch (e) {
     console.error(e);
@@ -95,10 +91,10 @@ router.post('/products', requireAdmin, upload.array('images', 100), (req, res) =
 });
 
 // Update product
-router.put('/products/:id', requireAdmin, upload.array('images', 100), (req, res) => {
+router.put('/products/:id', requireAdmin, upload.array('images', 100), async (req, res) => {
   try {
     const id = req.params.id;
-    const existing = db.prepare('SELECT * FROM products WHERE id = ?').get(id);
+    const existing = await get('SELECT * FROM products WHERE id = ?', [id]);
     if (!existing) return res.status(404).json({ error: 'Not found' });
     const { name, description, price, category, stock, featured, visible, image: imageUrl } = req.body;
     if (name !== undefined && !String(name).trim()) return res.status(400).json({ error: 'Name required' });
@@ -114,7 +110,11 @@ router.put('/products/:id', requireAdmin, upload.array('images', 100), (req, res
     const files = req.files || [];
     let newImages;
     if (files.length) {
-      newImages = files.map(f => '/uploads/' + f.filename);
+      newImages = [];
+      for (const f of files) {
+        const url = await uploadToCloudinary(f);
+        newImages.push(url);
+      }
     } else if (imageUrl !== undefined && String(imageUrl).trim() !== '') {
       newImages = [String(imageUrl).trim()];
     } else {
@@ -127,9 +127,9 @@ router.put('/products/:id', requireAdmin, upload.array('images', 100), (req, res
     const newFeatured = featured !== undefined ? (featured === 'true' || featured === '1' || featured === true ? 1 : 0) : existing.featured;
     const newVisible = visible !== undefined ? (visible === 'false' || visible === '0' ? 0 : 1) : existing.visible;
 
-    db.prepare(`UPDATE products SET name=?, description=?, price=?, category=?, image=?, images=?, stock=?, featured=?, visible=?, updated_at=datetime('now') WHERE id=?`)
-      .run(newName, newDesc, newPrice, newCat, newImage, JSON.stringify(newImages), newStock, newFeatured, newVisible, id);
-    const row = db.prepare('SELECT * FROM products WHERE id = ?').get(id);
+    await run(`UPDATE products SET name=?, description=?, price=?, category=?, image=?, images=?, stock=?, featured=?, visible=?, updated_at=datetime('now') WHERE id=?`,
+      [newName, newDesc, newPrice, newCat, newImage, JSON.stringify(newImages), newStock, newFeatured, newVisible, id]);
+    const row = await get('SELECT * FROM products WHERE id = ?', [id]);
     res.json(normalize(row));
   } catch (e) {
     console.error(e);
@@ -138,9 +138,9 @@ router.put('/products/:id', requireAdmin, upload.array('images', 100), (req, res
 });
 
 // Delete product
-router.delete('/products/:id', requireAdmin, (req, res) => {
+router.delete('/products/:id', requireAdmin, async (req, res) => {
   try {
-    const info = db.prepare('DELETE FROM products WHERE id = ?').run(req.params.id);
+    const info = await run('DELETE FROM products WHERE id = ?', [req.params.id]);
     if (info.changes === 0) return res.status(404).json({ error: 'Not found' });
     res.json({ success: true });
   } catch (e) {
