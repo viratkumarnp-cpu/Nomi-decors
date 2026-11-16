@@ -11,6 +11,7 @@ async function checkAuth() {
     const d = await r.json();
     if (d.authenticated) {
       showAdmin(d.username);
+      await new Promise(r => setTimeout(r, 100));
       await loadAll();
     } else {
       showLogin();
@@ -44,6 +45,7 @@ el('loginForm').addEventListener('submit', async (e) => {
     const d = await r.json();
     if (!r.ok) throw new Error(d.error || 'Login failed');
     showAdmin(d.username);
+    await new Promise(r => setTimeout(r, 100));
     await loadAll();
   } catch (err) {
     el('loginErr').textContent = err.message;
