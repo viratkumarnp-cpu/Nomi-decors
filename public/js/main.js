@@ -342,6 +342,14 @@ el('closeCheckout').addEventListener('click', closeCheckout);
 el('closeDetail').addEventListener('click', closeDetail);
 el('howToOrderBtn').addEventListener('click', () => el('howToOrderModal').classList.add('open'));
 el('closeHowToOrder').addEventListener('click', () => el('howToOrderModal').classList.remove('open'));
+// Close modals on outside click
+['checkoutModal', 'detailModal', 'howToOrderModal'].forEach(id => {
+  const m = el(id);
+  if (!m) return;
+  m.addEventListener('click', (e) => {
+    if (e.target === m) m.classList.remove('open');
+  });
+});
 el('detailAddBtn').addEventListener('click', () => {
   if (currentDetailId) { addToCart(currentDetailId); closeDetail(); }
 });
