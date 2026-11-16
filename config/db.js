@@ -2,6 +2,7 @@ const { createClient } = require('@libsql/client');
 
 const url = process.env.TURSO_DATABASE_URL || 'file:./data/nomi.db';
 const authToken = process.env.TURSO_AUTH_TOKEN;
+console.log('DB URL present:', !!process.env.TURSO_DATABASE_URL, 'token present:', !!process.env.TURSO_AUTH_TOKEN);
 
 const client = createClient({ url, authToken });
 
