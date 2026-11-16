@@ -3,9 +3,9 @@ const app = require('../server.js');
 module.exports = async (req, res) => {
   try {
     await app.ready;
-    return app(req, res);
+    app(req, res);
   } catch (e) {
-    console.error('Ready error:', e);
-    res.status(500).send('Startup error: ' + (e && e.message));
+    console.error('Handler error:', e && e.stack);
+    if (!res.headersSent) res.status(500).send('Error: ' + (e && e.message));
   }
 };
