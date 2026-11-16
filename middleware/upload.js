@@ -1,5 +1,17 @@
 const multer = require('multer');
-const { v2: cloudinary } = require('cloudinary');
+let cloudinary = null;
+function getCloudinary() {
+  if (cloudinary) return cloudinary;
+  try { cloudinary = require('cloudinary').v2; } catch (e) { cloudinary = null; }
+  if (cloudinary) {
+    cloudinary.config({
+      cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+      api_key: process.env.CLOUDINARY_API_KEY,
+      api_secret: process.env.CLOUDINARY_API_SECRET
+    });
+  }
+  return cloudinary;
+}
 
 // Configure Cloudinary from env
 cloudinary.config({
@@ -26,7 +38,8 @@ const upload = multer({
 
 async function uploadToCloudinary(file) {
   // Fallback to local storage if Cloudinary not configured
-  if (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY || !process.env.CLOUDINARY_API_SECRET) {
+  const cld = getCloudinary();
+  if (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY || !process.env.CLOUDINARY_API_SECRET || !cld) {
     const fs = require('fs');
     const path = require('path');
     let dir;
@@ -43,7 +56,7 @@ async function uploadToCloudinary(file) {
     return '/uploads/' + filename;
   }
   return new Promise((resolve, reject) => {
-    const stream = cloudinary.uploader.upload_stream(
+    const stream = cld.uploader.upload_stream(
       { folder: 'nomi-decors', resource_type: 'image' },
       (err, result) => {
         if (err) return reject(err);

@@ -12,7 +12,15 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
-const { uploadDir } = require('./middleware/upload');
+// Static uploads dir
+let uploadDir;
+if (process.env.VERCEL) {
+  uploadDir = '/tmp/uploads';
+} else {
+  uploadDir = path.join(__dirname, 'public', 'uploads');
+}
+const fs = require('fs');
+if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
 // Static
 app.use('/uploads', express.static(uploadDir));
 app.use(express.static(path.join(__dirname, 'public')));
