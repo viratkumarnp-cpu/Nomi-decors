@@ -42,27 +42,27 @@ app.use((err, _req, res, _next) => {
   res.status(400).json({ error: err.message || 'Bad request' });
 });
 
-// Startup
-(async () => {
-  try {
-    await initSchema();
-    // Seed admin if none exists
-    const row = await get('SELECT COUNT(*) AS c FROM admins');
-    const count = row ? row.c : 0;
-    if (count === 0) {
-      const username = process.env.ADMIN_USERNAME || 'admin';
-      const password = process.env.ADMIN_PASSWORD || 'admin123';
-      const hash = bcrypt.hashSync(password, 10);
-      await run('INSERT INTO admins (username, password_hash) VALUES (?, ?)', [username, hash]);
-      console.log(`Seeded admin user: ${username}`);
-    }
-    app.listen(PORT, () => {
-      console.log(`Nomi Decors running at http://localhost:${PORT}`);
-    });
-  } catch (e) {
-    console.error('Startup error:', e);
-    process.exit(1);
+// Startup promise
+const ready = (async () => {
+  await initSchema();
+  const row = await get('SELECT COUNT(*) AS c FROM admins');
+  const count = row ? row.c : 0;
+  if (count === 0) {
+    const username = process.env.ADMIN_USERNAME || 'admin';
+    const password = process.env.ADMIN_PASSWORD || 'admin123';
+    const hash = bcrypt.hashSync(password, 10);
+    await run('INSERT INTO admins (username, password_hash) VALUES (?, ?)', [username, hash]);
+    console.log(`Seeded admin user: ${username}`);
   }
 })();
 
+if (require.main === module) {
+  ready.then(() => {
+    app.listen(PORT, () => {
+      console.log(`Nomi Decors running at http://localhost:${PORT}`);
+    });
+  }).catch(e => { console.error('Startup error:', e); process.exit(1); });
+}
+
 module.exports = app;
+module.exports.ready = ready;
