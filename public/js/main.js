@@ -266,10 +266,11 @@ function generateMessage({ name, mobile, address }) {
 }
 
 // Events
+function runInit() { setTimeout(init, 0); }
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', init);
+  document.addEventListener('DOMContentLoaded', runInit);
 } else {
-  init();
+  runInit();
 }
 
 el('cartBtn').addEventListener('click', openCart);
