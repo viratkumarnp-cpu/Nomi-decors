@@ -178,7 +178,7 @@ function renderCartItems() {
   wrap.querySelectorAll('[data-rem]').forEach(b => b.addEventListener('click', () => removeItem(Number(b.dataset.rem))));
   const subtotal = cart.reduce((a, b) => a + b.price * b.qty, 0);
   const method = (el('paymentMethod') && el('paymentMethod').value) || 'cod';
-  const codCharge = method === 'cod' ? 50 : 0;
+  const codCharge = method === 'cod' ? 30 : 0;
   const total = subtotal + codCharge;
   el('subtotal').textContent = money(subtotal);
   el('codCharge').textContent = money(codCharge);
@@ -225,7 +225,7 @@ function generateMessage({ name, mobile, address }) {
   });
   const subtotal = cart.reduce((a, b) => a + b.price * b.qty, 0);
   const method = (el('paymentMethod') && el('paymentMethod').value) || 'cod';
-  const codCharge = method === 'cod' ? 50 : 0;
+  const codCharge = method === 'cod' ? 30 : 0;
   const total = subtotal + codCharge;
   lines.push('');
   lines.push(`Payment Method: ${method === 'cod' ? 'Cash on Delivery (COD)' : 'Prepaid'}`);
