@@ -13,14 +13,7 @@ function getCloudinary() {
   return cloudinary;
 }
 
-// Configure Cloudinary from env
-cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET
-});
-
-// Memory storage; files uploaded to Cloudinary in routes
+// Memory storage; files uploaded to Cloudinary in routes (configured lazily)
 const storage = multer.memoryStorage();
 
 const allowed = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.svg'];
