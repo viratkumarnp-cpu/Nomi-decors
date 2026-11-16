@@ -323,6 +323,13 @@ el('cartBtn').addEventListener('click', openCart);
 el('closeCart').addEventListener('click', closeCart);
 el('overlay').addEventListener('click', closeCart);
 el('checkoutBtn').addEventListener('click', openCheckout);
+const clearCartBtn = el('clearCartBtn');
+if (clearCartBtn) clearCartBtn.addEventListener('click', () => {
+  if (!confirm('Clear all items from cart?')) return;
+  cart = [];
+  saveCart();
+  updateCartUI();
+});
 el('closeCheckout').addEventListener('click', closeCheckout);
 el('closeDetail').addEventListener('click', closeDetail);
 el('howToOrderBtn').addEventListener('click', () => el('howToOrderModal').classList.add('open'));
