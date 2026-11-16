@@ -355,15 +355,43 @@ el('checkoutForm').addEventListener('submit', (e) => {
   el('orderResult').style.display = 'block';
 });
 
+function showToast(msg) {
+  const t = el('toast');
+  if (!t) return;
+  t.textContent = msg || 'Copied!';
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
 el('copyBtn').addEventListener('click', async () => {
   const ta = el('orderMsg');
+  let ok = false;
   try {
-    await navigator.clipboard.writeText(ta.value);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(ta.value);
+      ok = true;
+    }
+  } catch (e) { ok = false; }
+  if (!ok) {
+    // Fallback without selecting visible text
+    const tmp = document.createElement('textarea');
+    tmp.value = ta.value;
+    tmp.style.position = 'fixed';
+    tmp.style.top = '-9999px';
+    tmp.style.opacity = '0';
+    document.body.appendChild(tmp);
+    tmp.focus();
+    tmp.select();
+    try { document.execCommand('copy'); ok = true; } catch (e) { ok = false; }
+    tmp.remove();
+  }
+  if (ok) {
+    showToast('Copied!');
     el('copyBtn').textContent = 'Copied!';
     setTimeout(() => el('copyBtn').textContent = 'Copy Order Message', 1800);
-  } catch {
-    ta.select();
-    document.execCommand('copy');
+  } else {
+    showToast('Copy failed');
   }
 });
 

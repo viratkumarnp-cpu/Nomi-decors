@@ -329,6 +329,16 @@ body::before {
 .reveal.in { opacity: 1; transform: translateY(0); }
 .product-card.reveal { transition-delay: var(--d, 0ms); }
 
+/* Toast popup */
+.toast {
+  position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--sage); color: #fff; padding: 12px 24px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+  opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s;
+  z-index: 10000; box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
 /* Loading / empty */
 .loader { text-align: center; padding: 60px 20px; color: var(--text-muted); }
 .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); }
