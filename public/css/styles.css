@@ -299,8 +299,10 @@ body::before {
 /* Product detail modal */
 .detail-gallery {
   display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 18px;
-  scroll-snap-type: x mandatory;
+  scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; touch-action: pan-x;
 }
+.detail-gallery::-webkit-scrollbar { height: 6px; }
+.detail-gallery::-webkit-scrollbar-thumb { background: var(--sage); border-radius: 3px; }
 .detail-gallery img {
   height: 320px; width: auto; max-width: 100%; object-fit: contain; background: var(--bg-muted);
   border: 1px solid var(--border); border-radius: var(--radius); scroll-snap-align: start; flex: 0 0 auto;
@@ -339,4 +341,5 @@ body::before {
   .product-grid { grid-template-columns: 1fr; }
   .container { padding: 0 16px; }
   .cart-drawer { width: 100%; }
+  .detail-gallery img { height: 220px; }
 }
