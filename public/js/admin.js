@@ -11,7 +11,7 @@ async function checkAuth() {
     const d = await r.json();
     if (d.authenticated) {
       showAdmin(d.username);
-      await new Promise(r => setTimeout(r, 100));
+      await new Promise(r => setTimeout(r, 300));
       await loadAll();
     } else {
       showLogin();
@@ -45,7 +45,7 @@ el('loginForm').addEventListener('submit', async (e) => {
     const d = await r.json();
     if (!r.ok) throw new Error(d.error || 'Login failed');
     showAdmin(d.username);
-    await new Promise(r => setTimeout(r, 100));
+    await new Promise(r => setTimeout(r, 300));
     await loadAll();
   } catch (err) {
     el('loginErr').textContent = err.message;
@@ -60,10 +60,8 @@ el('logoutBtn').addEventListener('click', async () => {
 el('refreshBtn').addEventListener('click', loadAll);
 
 async function loadAll() {
-  console.log('loadAll called');
   try {
     await Promise.all([loadStats(), loadProducts()]);
-    console.log('loadAll done');
   } catch (e) {
     console.error('loadAll error', e);
   }
