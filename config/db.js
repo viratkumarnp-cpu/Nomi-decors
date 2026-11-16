@@ -1,22 +1,23 @@
 const { createClient } = require('@libsql/client/web');
 
 let url = process.env.TURSO_DATABASE_URL || 'file:./data/nomi.db';
-// Convert libsql:// to https:// for web client compatibility
+const authToken = process.env.TURSO_AUTH_TOKEN;
 if (url.startsWith('libsql://')) {
   url = url.replace('libsql://', 'https://');
 }
-const authToken = process.env.TURSO_AUTH_TOKEN;
-console.log('DB URL present:', !!process.env.TURSO_DATABASE_URL, 'token present:', !!process.env.TURSO_AUTH_TOKEN);
+console.log('DB URL present:', !!process.env.TURSO_DATABASE_URL, 'token present:', !!process.env.TURSO_AUTH_TOKEN, 'url:', url);
 
 const client = createClient({ url, authToken });
 
 async function initSchema() {
+  console.log('executing admins table...');
   await client.execute(`CREATE TABLE IF NOT EXISTS admins (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     username TEXT UNIQUE NOT NULL,
     password_hash TEXT NOT NULL,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   )`);
+  console.log('admins table done');
   await client.execute(`CREATE TABLE IF NOT EXISTS products (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
@@ -31,10 +32,10 @@ async function initSchema() {
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     updated_at TEXT NOT NULL DEFAULT (datetime('now'))
   )`);
+  console.log('products table done');
 }
 
-// Run schema init (best-effort, non-blocking for module load)
-initSchema().catch(e => console.error('Schema init error:', e));
+initSchema().then(() => console.log('initSchema SUCCESS')).catch(e => console.error('initSchema ERROR:', e && e.message));
 
 async function all(sql, args = []) {
   const res = await client.execute({ sql, args });
