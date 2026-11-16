@@ -7,6 +7,7 @@ const { db, all, get, run } = require('./config/db');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+console.log('VERCEL env:', process.env.VERCEL, 'DB_PATH:', process.env.DB_PATH);
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
