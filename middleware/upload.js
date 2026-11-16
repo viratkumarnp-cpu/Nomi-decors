@@ -54,4 +54,14 @@ async function uploadToCloudinary(file) {
   });
 }
 
-module.exports = { upload, uploadToCloudinary };
+// Export uploadDir for static serving
+let uploadDir;
+if (process.env.VERCEL) {
+  uploadDir = '/tmp/uploads';
+} else {
+  const path = require('path');
+  uploadDir = path.join(__dirname, '..', 'public', 'uploads');
+}
+if (!require('fs').existsSync(uploadDir)) require('fs').mkdirSync(uploadDir, { recursive: true });
+
+module.exports = { upload, uploadToCloudinary, uploadDir };
