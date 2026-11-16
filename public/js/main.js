@@ -243,7 +243,11 @@ function generateMessage({ name, mobile, address }) {
 }
 
 // Events
-document.addEventListener('DOMContentLoaded', init);
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
 
 el('cartBtn').addEventListener('click', openCart);
 el('closeCart').addEventListener('click', closeCart);
