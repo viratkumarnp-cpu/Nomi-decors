@@ -54,6 +54,14 @@ function loadCart() {
 function saveCart() { localStorage.setItem('nomi_cart', JSON.stringify(cart)); }
 
 function money(n) { return '₹' + Number(n).toLocaleString('en-IN'); }
+// Upscale/optimize Cloudinary images for display
+function imgUrl(src) {
+  if (!src) return src;
+  if (src.includes('res.cloudinary.com') && src.includes('/upload/')) {
+    return src.replace('/upload/', '/upload/w_1400,c_scale,q_auto,f_auto/');
+  }
+  return src;
+}
 
 async function init() {
   try {
@@ -114,7 +122,7 @@ function renderProducts(cat, q) {
 }
 
 function cardHtml(p) {
-  const img = p.image || '/placeholder.svg';
+  const img = imgUrl(p.image || '/placeholder.svg');
   return `
     <article class="product-card" data-id="${p.id}">
       <div class="product-media">
@@ -158,7 +166,7 @@ function openDetail(id) {
   el('detailDesc').textContent = p.description || '';
   const imgs = (p.images && p.images.length) ? p.images : (p.image ? [p.image] : []);
   const gal = el('detailGallery');
-  gal.innerHTML = imgs.map(src => `<img src="${src}" alt="${escapeHtml(p.name)}" />`).join('');
+  gal.innerHTML = imgs.map(src => `<img src="${imgUrl(src)}" alt="${escapeHtml(p.name)}" />`).join('');
   el('detailModal').classList.add('open');
 }
 function closeDetail() { el('detailModal').classList.remove('open'); currentDetailId = null; }
@@ -224,7 +232,7 @@ function renderCartItems() {
   el('cartFoot').style.display = 'block';
   wrap.innerHTML = cart.map(item => `
     <div class="cart-item">
-      <img src="${item.image}" alt="${escapeHtml(item.name)}" />
+      <img src="${imgUrl(item.image)}" alt="${escapeHtml(item.name)}" />
       <div>
         <h4 class="cart-item-name">${escapeHtml(item.name)}</h4>
         <div class="cart-item-price">${money(item.price)}</div>

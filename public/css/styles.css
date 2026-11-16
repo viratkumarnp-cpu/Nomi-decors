@@ -317,7 +317,7 @@ body::before {
 .detail-gallery::-webkit-scrollbar { height: 6px; }
 .detail-gallery::-webkit-scrollbar-thumb { background: var(--sage); border-radius: 3px; }
 .detail-gallery img {
-  height: 320px; width: auto; max-width: 100%; object-fit: contain; background: var(--bg-muted);
+  height: 420px; width: auto; max-width: 100%; object-fit: contain; background: var(--bg-muted);
   border: 1px solid var(--border); border-radius: var(--radius); scroll-snap-align: start; flex: 0 0 auto;
 }
 .detail-meta { margin-bottom: 18px; }
