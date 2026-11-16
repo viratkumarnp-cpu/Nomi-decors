@@ -60,7 +60,13 @@ el('logoutBtn').addEventListener('click', async () => {
 el('refreshBtn').addEventListener('click', loadAll);
 
 async function loadAll() {
-  await Promise.all([loadStats(), loadProducts()]);
+  console.log('loadAll called');
+  try {
+    await Promise.all([loadStats(), loadProducts()]);
+    console.log('loadAll done');
+  } catch (e) {
+    console.error('loadAll error', e);
+  }
 }
 
 async function loadStats() {
