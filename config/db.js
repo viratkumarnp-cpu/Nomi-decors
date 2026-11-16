@@ -1,6 +1,10 @@
 const { createClient } = require('@libsql/client/web');
 
-const url = process.env.TURSO_DATABASE_URL || 'file:./data/nomi.db';
+let url = process.env.TURSO_DATABASE_URL || 'file:./data/nomi.db';
+// Convert libsql:// to https:// for web client compatibility
+if (url.startsWith('libsql://')) {
+  url = url.replace('libsql://', 'https://');
+}
 const authToken = process.env.TURSO_AUTH_TOKEN;
 console.log('DB URL present:', !!process.env.TURSO_DATABASE_URL, 'token present:', !!process.env.TURSO_AUTH_TOKEN);
 
