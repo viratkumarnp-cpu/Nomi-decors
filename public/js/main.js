@@ -97,7 +97,30 @@ function attachCardEvents(root) {
       addToCart(Number(btn.dataset.add));
     });
   });
+  root.querySelectorAll('.product-card').forEach(card => {
+    card.style.cursor = 'pointer';
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('[data-add]')) return;
+      openDetail(Number(card.dataset.id));
+    });
+  });
 }
+
+let currentDetailId = null;
+function openDetail(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  currentDetailId = id;
+  el('detailName').textContent = p.name;
+  el('detailCat').textContent = p.category;
+  el('detailPrice').textContent = money(p.price);
+  el('detailDesc').textContent = p.description || '';
+  const imgs = (p.images && p.images.length) ? p.images : (p.image ? [p.image] : []);
+  const gal = el('detailGallery');
+  gal.innerHTML = imgs.map(src => `<img src="${src}" alt="${escapeHtml(p.name)}" />`).join('');
+  el('detailModal').classList.add('open');
+}
+function closeDetail() { el('detailModal').classList.remove('open'); currentDetailId = null; }
 
 const revealObserver = ('IntersectionObserver' in window) ? new IntersectionObserver((entries) => {
   entries.forEach(e => {
@@ -254,6 +277,10 @@ el('closeCart').addEventListener('click', closeCart);
 el('overlay').addEventListener('click', closeCart);
 el('checkoutBtn').addEventListener('click', openCheckout);
 el('closeCheckout').addEventListener('click', closeCheckout);
+el('closeDetail').addEventListener('click', closeDetail);
+el('detailAddBtn').addEventListener('click', () => {
+  if (currentDetailId) { addToCart(currentDetailId); closeDetail(); }
+});
 
 el('searchInput').addEventListener('input', (e) => {
   const active = document.querySelector('.chip.active');

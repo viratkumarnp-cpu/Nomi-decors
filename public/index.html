@@ -131,6 +131,25 @@
     </div>
   </aside>
 
+  <!-- Product detail modal -->
+  <div class="modal-overlay" id="detailModal">
+    <div class="modal" style="max-width:720px;">
+      <div class="modal-head">
+        <h3 id="detailName">Product</h3>
+        <button class="close-btn" id="closeDetail">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-gallery" id="detailGallery"></div>
+        <div class="detail-meta">
+          <div class="product-cat" id="detailCat"></div>
+          <div class="detail-price" id="detailPrice"></div>
+          <p class="detail-desc" id="detailDesc"></p>
+        </div>
+        <button class="btn btn-full" id="detailAddBtn">Add to Cart</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Checkout modal -->
   <div class="modal-overlay" id="checkoutModal">
     <div class="modal">
@@ -168,6 +187,24 @@
   </div>
 
   <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+  <!-- Product detail modal -->
+  <div class="modal-overlay" id="detailModal">
+    <div class="modal" style="max-width:720px;">
+      <div class="modal-head">
+        <h3 id="detailName">Product</h3>
+        <button class="close-btn" id="closeDetail">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="detailGallery" style="display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;margin-bottom:16px;"></div>
+        <div class="product-cat" id="detailCat" style="margin-bottom:6px;"></div>
+        <div class="product-price" id="detailPrice" style="font-size:20px;margin-bottom:12px;"></div>
+        <p id="detailDesc" style="color:var(--text-muted);line-height:1.7;margin:0 0 12px;"></p>
+        <div style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">Stock: <span id="detailStock"></span></div>
+        <button class="btn btn-full" id="detailAddBtn">Add to Cart</button>
+      </div>
+    </div>
+  </div>
+
   <script src="js/main.js"></script>
 </body>
 </html>
