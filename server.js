@@ -3,7 +3,7 @@ const express = require('express');
 const cookieParser = require('cookie-parser');
 const path = require('path');
 const bcrypt = require('bcrypt');
-const { db, all, get, run } = require('./config/db');
+const { all, get, run, initSchema } = require('./config/db');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -52,23 +52,34 @@ app.use((err, _req, res, _next) => {
   res.status(400).json({ error: err.message || 'Bad request' });
 });
 
-// Seed admin if none exists
-try {
-  const row = get('SELECT COUNT(*) AS c FROM admins');
+// Async init
+const ready = (async () => {
+  await initSchema();
+  const row = await get('SELECT COUNT(*) AS c FROM admins');
   const count = row ? row.c : 0;
   if (count === 0) {
     const username = process.env.ADMIN_USERNAME || 'admin';
     const password = process.env.ADMIN_PASSWORD || 'admin123';
     const hash = bcrypt.hashSync(password, 10);
-    run('INSERT INTO admins (username, password_hash) VALUES (?, ?)', [username, hash]);
+    await run('INSERT INTO admins (username, password_hash) VALUES (?, ?)', [username, hash]);
     console.log(`Seeded admin user: ${username}`);
   }
-} catch (e) { console.error('Seed admin error:', e); }
+})();
 
-module.exports = (req, res) => app(req, res);
+module.exports = async (req, res) => {
+  try {
+    await ready;
+    app(req, res);
+  } catch (e) {
+    console.error('Handler error:', e && e.message);
+    if (!res.headersSent) res.status(500).send('Error: ' + (e && e.message));
+  }
+};
 
 if (require.main === module) {
-  app.listen(PORT, () => {
-    console.log(`Nomi Decors running at http://localhost:${PORT}`);
-  });
+  ready.then(() => {
+    app.listen(PORT, () => {
+      console.log(`Nomi Decors running at http://localhost:${PORT}`);
+    });
+  }).catch(e => { console.error('Startup error:', e); process.exit(1); });
 }
