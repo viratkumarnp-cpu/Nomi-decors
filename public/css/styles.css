@@ -198,6 +198,8 @@ input, textarea, select { font-family: inherit; }
   color: var(--text); transition: all .25s ease;
 }
 .glass-tab:hover { color: #fff; background: var(--sage); border-color: var(--sage); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(122,143,122,0.3); }
+#howToOrderBtn { box-shadow: 0 0 8px 2px rgba(229,57,53,0.45), 0 0 16px 4px rgba(229,57,53,0.25); border-color: rgba(229,57,53,0.5); animation: redGlow 2s ease-in-out infinite; }
+@keyframes redGlow { 0%, 100% { box-shadow: 0 0 8px 2px rgba(229,57,53,0.45), 0 0 16px 4px rgba(229,57,53,0.25); } 50% { box-shadow: 0 0 12px 4px rgba(229,57,53,0.6), 0 0 24px 8px rgba(229,57,53,0.35); } }
 .footer-links .copy-phone { font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; }
 .footer-copy { color: var(--text-light); font-size: 12px; width: 100%; text-align: center; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border); }
 
