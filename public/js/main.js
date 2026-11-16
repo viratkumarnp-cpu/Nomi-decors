@@ -73,7 +73,7 @@ function renderProducts(cat, q) {
 }
 
 function cardHtml(p) {
-  const img = p.image || '';
+  const img = p.image || '/placeholder.svg';
   return `
     <article class="product-card" data-id="${p.id}">
       <div class="product-media">

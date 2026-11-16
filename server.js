@@ -44,9 +44,7 @@ app.use((err, _req, res, _next) => {
 
 // Startup promise
 const ready = (async () => {
-  console.log('Starting initSchema...');
   await initSchema();
-  console.log('initSchema done');
   const row = await get('SELECT COUNT(*) AS c FROM admins');
   const count = row ? row.c : 0;
   if (count === 0) {
