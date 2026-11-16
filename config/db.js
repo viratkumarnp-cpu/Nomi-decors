@@ -38,7 +38,6 @@ function initSchema() {
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
   `);
-  // Migrate: add images column if missing
   try {
     const cols = db.prepare("PRAGMA table_info(products)").all().map(c => c.name);
     if (!cols.includes('images')) {
@@ -49,16 +48,16 @@ function initSchema() {
 
 initSchema();
 
-// Sync helpers wrapping sync db in async for route compatibility
-async function all(sql, args = []) {
+// Sync helpers
+function all(sql, args = []) {
   const stmt = db.prepare(sql);
   return stmt.all(...args);
 }
-async function get(sql, args = []) {
+function get(sql, args = []) {
   const stmt = db.prepare(sql);
   return stmt.get(...args) || null;
 }
-async function run(sql, args = []) {
+function run(sql, args = []) {
   const stmt = db.prepare(sql);
   const info = stmt.run(...args);
   return { changes: info.changes, lastInsertRowid: Number(info.lastInsertRowid) };
