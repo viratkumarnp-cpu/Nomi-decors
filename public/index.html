@@ -22,7 +22,7 @@
         <ul class="nav-links">
           <li><a href="#home" class="glass-tab">Home</a></li>
           <li><a href="#shop" class="glass-tab">Shop</a></li>
-          <li><a href="#collections" class="glass-tab">Collections</a></li>
+          <li><button type="button" class="glass-tab" id="howToOrderBtn">How to Order</button></li>
         </ul>
       </nav>
       <div class="header-actions">
@@ -146,6 +146,67 @@
           <p class="detail-desc" id="detailDesc"></p>
         </div>
         <button class="btn btn-full" id="detailAddBtn">Add to Cart</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- How to Order modal -->
+  <div class="modal-overlay" id="howToOrderModal">
+    <div class="modal" style="max-width:780px;">
+      <div class="modal-head">
+        <h3>How to Order</h3>
+        <button class="close-btn" id="closeHowToOrder">&times;</button>
+      </div>
+      <div class="modal-body howto-body">
+        <p class="howto-intro">Ordering from Nomi Decors is simple — no online payment, no automatic orders. Just browse, enquire on Instagram, and we'll confirm your order.</p>
+        <div class="howto-step">
+          <div class="howto-num">01</div>
+          <div class="howto-content">
+            <h4>Browse the Collection</h4>
+            <p>Explore posters on the homepage. Use category filters and search to find your favourites.</p>
+            <img src="/hero-1.webp" alt="Browse collection" />
+          </div>
+        </div>
+        <div class="howto-step">
+          <div class="howto-num">02</div>
+          <div class="howto-content">
+            <h4>Add to Cart</h4>
+            <p>Click "Add to Cart" on any poster. Adjust quantities in the cart drawer.</p>
+            <img src="/hero-2.webp" alt="Add to cart" />
+          </div>
+        </div>
+        <div class="howto-step">
+          <div class="howto-num">03</div>
+          <div class="howto-content">
+            <h4>Review Cart & Choose Payment</h4>
+            <p>Open the cart. You'll see a <strong>COD Available</strong> label. Choose <strong>Cash on Delivery (₹30 extra)</strong> or <strong>Prepaid (no extra charge)</strong>.</p>
+            <img src="/hero-3.webp" alt="Cart review" />
+          </div>
+        </div>
+        <div class="howto-step">
+          <div class="howto-num">04</div>
+          <div class="howto-content">
+            <h4>Checkout & Fill Details</h4>
+            <p>Click Checkout and enter your name, mobile number, and complete delivery address.</p>
+          </div>
+        </div>
+        <div class="howto-step">
+          <div class="howto-num">05</div>
+          <div class="howto-content">
+            <h4>Copy Order Message</h4>
+            <p>A formatted order message is generated with all items, prices, quantities, total, and your details. Click <strong>Copy Order Message</strong>.</p>
+          </div>
+        </div>
+        <div class="howto-step">
+          <div class="howto-num">06</div>
+          <div class="howto-content">
+            <h4>Send on Instagram DM</h4>
+            <p>Click <strong>Open Instagram DM</strong>, paste the message into our DM (@nomieditzz16101), and send. We'll confirm availability and delivery.</p>
+          </div>
+        </div>
+        <div class="howto-note">
+          <strong>Note:</strong> Orders are only confirmed after you send the enquiry and the seller responds. No online payment, no automatic order placement.
+        </div>
       </div>
     </div>
   </div>

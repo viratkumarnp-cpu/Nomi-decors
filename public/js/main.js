@@ -279,6 +279,8 @@ el('overlay').addEventListener('click', closeCart);
 el('checkoutBtn').addEventListener('click', openCheckout);
 el('closeCheckout').addEventListener('click', closeCheckout);
 el('closeDetail').addEventListener('click', closeDetail);
+el('howToOrderBtn').addEventListener('click', () => el('howToOrderModal').classList.add('open'));
+el('closeHowToOrder').addEventListener('click', () => el('howToOrderModal').classList.remove('open'));
 el('detailAddBtn').addEventListener('click', () => {
   if (currentDetailId) { addToCart(currentDetailId); closeDetail(); }
 });
