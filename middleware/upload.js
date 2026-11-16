@@ -29,7 +29,12 @@ async function uploadToCloudinary(file) {
   if (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY || !process.env.CLOUDINARY_API_SECRET) {
     const fs = require('fs');
     const path = require('path');
-    const dir = path.join(__dirname, '..', 'public', 'uploads');
+    let dir;
+    if (process.env.VERCEL) {
+      dir = '/tmp/uploads';
+    } else {
+      dir = path.join(__dirname, '..', 'public', 'uploads');
+    }
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
     const ext = (file.originalname || '').slice(file.originalname.lastIndexOf('.'));
     const filename = Date.now() + '-' + Math.round(Math.random() * 1e9) + (ext || '');
