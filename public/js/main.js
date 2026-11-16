@@ -238,7 +238,7 @@ function openCheckout() {
 }
 function closeCheckout() { el('checkoutModal').classList.remove('open'); }
 
-function generateMessage({ name, mobile, address }) {
+function generateMessage({ name, mobile, house, street, district, pincode, state }) {
   const lines = [];
   lines.push('Nomi Decors — Order Enquiry');
   lines.push('');
@@ -259,7 +259,12 @@ function generateMessage({ name, mobile, address }) {
   lines.push('Customer Details:');
   lines.push(`Name: ${name}`);
   lines.push(`Mobile: ${mobile}`);
-  lines.push(`Address: ${address}`);
+  lines.push('Address:');
+  lines.push(`House No: ${house}`);
+  lines.push(`Street: ${street}`);
+  lines.push(`District: ${district}`);
+  lines.push(`Pin Code: ${pincode}`);
+  lines.push(`State: ${state}`);
   lines.push('');
   lines.push('Please confirm availability and delivery. Thank you!');
   return lines.join('\n');
@@ -296,9 +301,13 @@ el('checkoutForm').addEventListener('submit', (e) => {
   const data = {
     name: fd.get('name').trim(),
     mobile: fd.get('mobile').trim(),
-    address: fd.get('address').trim()
+    house: fd.get('house').trim(),
+    street: fd.get('street').trim(),
+    district: fd.get('district').trim(),
+    pincode: fd.get('pincode').trim(),
+    state: fd.get('state').trim()
   };
-  if (!data.name || !data.mobile || !data.address) return;
+  if (!data.name || !data.mobile || !data.house || !data.street || !data.district || !data.pincode || !data.state) return;
   const msg = generateMessage(data);
   el('orderMsg').value = msg;
   el('checkoutForm').style.display = 'none';
