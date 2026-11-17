@@ -473,26 +473,6 @@ if (stateSel) {
   stateSel.addEventListener('change', (e) => populateDistricts(e.target.value));
 }
 
-// Language selector -> Google Translate
-(function() {
-  const langSel = el('langSelect');
-  if (!langSel) return;
-  function applyLang(val) {
-    const combo = document.querySelector('.goog-te-combo');
-    if (!combo) { setTimeout(() => applyLang(val), 300); return; }
-    combo.value = val;
-    combo.dispatchEvent(new Event('change'));
-  }
-  langSel.addEventListener('change', (e) => applyLang(e.target.value));
-  // Sync initial state from cookie (googtrans)
-  setTimeout(() => {
-    const m = document.cookie.match(/googtrans=\/en\/([a-z-]+)/i);
-    if (m && m[1]) {
-      langSel.value = m[1];
-    }
-  }, 800);
-})();
-
 // Copy phone number
 document.querySelectorAll('.copy-phone').forEach(btn => {
   btn.addEventListener('click', async () => {
