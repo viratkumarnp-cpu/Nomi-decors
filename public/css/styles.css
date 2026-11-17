@@ -329,6 +329,22 @@ body::before {
 .reveal.in { opacity: 1; transform: translateY(0); }
 .product-card.reveal { transition-delay: var(--d, 0ms); }
 
+/* Google Translate widget */
+.lang-box { display: inline-flex; align-items: center; }
+.goog-te-gadget { font-size: 0 !important; }
+.goog-te-gadget .goog-te-combo {
+  font-size: 12px; letter-spacing: 1px; text-transform: uppercase;
+  padding: 8px 12px; border: 1px solid rgba(122,143,122,0.3); border-radius: 999px;
+  background: rgba(255,255,255,0.55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  color: var(--text); cursor: pointer; font-family: 'Manrope', sans-serif; font-weight: 500;
+}
+.goog-te-gadget .goog-te-combo:hover { border-color: var(--sage); }
+.goog-logo-link, .goog-te-gadget span { display: none !important; }
+.goog-te-banner-frame.skiptranslate { display: none !important; }
+body { top: 0 !important; }
+#goog-gt-tt, .goog-te-balloon-frame { display: none !important; }
+.goog-text-highlight { background: none !important; box-shadow: none !important; }
+
 /* Toast popup */
 .toast {
   position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(20px);

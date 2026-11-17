@@ -119,6 +119,14 @@ function renderProducts(cat, q) {
   attachCardEvents(grid);
   el('emptyState').style.display = list.length ? 'none' : 'block';
   observeCards(grid);
+  // Re-trigger Google Translate for dynamically loaded content
+  const combo = document.querySelector('.goog-te-combo');
+  if (combo && combo.value && combo.value !== 'en') {
+    const v = combo.value;
+    combo.value = '';
+    combo.dispatchEvent(new Event('change'));
+    setTimeout(() => { combo.value = v; combo.dispatchEvent(new Event('change')); }, 50);
+  }
 }
 
 function cardHtml(p) {
