@@ -301,17 +301,17 @@
         includedLanguages: 'en,hi,es,fr,de,it,pt,ru,ja,ko,zh-CN,zh-TW,ar,ur,bn,ta,te,mr,gu,kn,ml,pa,th,tr,nl,pl,sv,vi,id,ms,fil',
         autoDisplay: false
       }, 'google_translate_element');
-      setTimeout(function() {
+      // Rename first option to English once widget renders
+      function fixLangOptions() {
         var sel = document.querySelector('.goog-te-combo');
-        if (!sel || !sel.options.length) return;
+        if (!sel || !sel.options.length) { setTimeout(fixLangOptions, 300); return; }
         sel.options[0].value = '';
         sel.options[0].text = 'English';
         for (var i = sel.options.length - 1; i >= 0; i--) {
-          if (sel.options[i].value === 'en' && i !== 0) {
-            sel.remove(i);
-          }
+          if (sel.options[i].value === 'en' && i !== 0) sel.remove(i);
         }
-      }, 500);
+      }
+      fixLangOptions();
     }
   </script>
   <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
