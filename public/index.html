@@ -301,6 +301,19 @@
         includedLanguages: 'en,hi,es,fr,de,it,pt,ru,ja,ko,zh-CN,zh-TW,ar,ur,bn,ta,te,mr,gu,kn,ml,pa,th,tr,nl,pl,sv,vi,id,ms,fil',
         autoDisplay: false
       }, 'google_translate_element');
+      // Move English to top after widget renders
+      setTimeout(function() {
+        var sel = document.querySelector('.goog-te-combo');
+        if (!sel) return;
+        var enOpt = null;
+        for (var i = 0; i < sel.options.length; i++) {
+          if (sel.options[i].value === 'en') { enOpt = sel.options[i]; break; }
+        }
+        if (enOpt && sel.options[0].value !== 'en') {
+          sel.removeChild(enOpt);
+          sel.insertBefore(enOpt, sel.options[0]);
+        }
+      }, 500);
     }
   </script>
   <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
