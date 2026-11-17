@@ -331,7 +331,15 @@ body::before {
 
 /* Google Translate widget */
 .lang-box { display: inline-flex; align-items: center; }
-.goog-te-gadget { font-size: 0 !important; display: inline-block !important; }
+.goog-te-gadget { display: none !important; }
+.lang-select {
+  font-size: 12px; letter-spacing: 1px; text-transform: uppercase;
+  padding: 8px 12px; border: 1px solid rgba(122,143,122,0.3); border-radius: 999px;
+  background: rgba(255,255,255,0.55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  color: var(--text); cursor: pointer; font-family: 'Manrope', sans-serif; font-weight: 500;
+}
+.lang-select:hover { border-color: var(--sage); }
+.lang-select:focus { outline: none; border-color: var(--sage); }
 .goog-te-gadget .goog-te-combo {
   font-size: 12px; letter-spacing: 1px; text-transform: uppercase;
   padding: 8px 12px; border: 1px solid rgba(122,143,122,0.3); border-radius: 999px;
