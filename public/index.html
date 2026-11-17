@@ -307,6 +307,12 @@
         if (!sel || !sel.options.length) return;
         sel.options[0].value = '';
         sel.options[0].text = 'English';
+        // remove duplicate 'en' option
+        for (var i = sel.options.length - 1; i >= 0; i--) {
+          if (sel.options[i].value === 'en' && i !== 0) {
+            sel.remove(i);
+          }
+        }
       }, 500);
     }
   </script>

@@ -339,7 +339,7 @@ body::before {
   color: var(--text); cursor: pointer; font-family: 'Manrope', sans-serif; font-weight: 500;
 }
 .goog-te-gadget .goog-te-combo:hover { border-color: var(--sage); }
-.goog-logo-link, .goog-te-gadget span { display: none !important; }
+.goog-logo-link, .goog-te-gadget span, .goog-te-gadget a, .goog-te-gadget img { display: none !important; }
 .goog-te-banner-frame.skiptranslate { display: none !important; }
 body { top: 0 !important; }
 #goog-gt-tt, .goog-te-balloon-frame { display: none !important; }
