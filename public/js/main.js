@@ -423,6 +423,12 @@ el('igBtn').addEventListener('click', () => {
   window.open(url, '_blank', 'noopener');
 });
 
+el('waBtn').addEventListener('click', () => {
+  const msg = el('orderMsg').value || '';
+  const url = `https://wa.me/917041709631?text=${encodeURIComponent(msg)}`;
+  window.open(url, '_blank', 'noopener');
+});
+
 // Cursor glow
 (function() {
   const glow = document.getElementById('cursorGlow');
