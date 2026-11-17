@@ -331,7 +331,7 @@ body::before {
 
 /* Google Translate widget */
 .lang-box { display: inline-flex; align-items: center; }
-.goog-te-gadget { font-size: 0 !important; }
+.goog-te-gadget { font-size: 0 !important; display: inline-block !important; }
 .goog-te-gadget .goog-te-combo {
   font-size: 12px; letter-spacing: 1px; text-transform: uppercase;
   padding: 8px 12px; border: 1px solid rgba(122,143,122,0.3); border-radius: 999px;
