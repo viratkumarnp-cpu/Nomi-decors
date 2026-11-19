@@ -11,16 +11,17 @@
   const MAX_H = 540;
 
   function syncSize() {
-    const w = Math.min(window.innerWidth || canvas.clientWidth || 1280, MAX_W);
-    const h = Math.min(window.innerHeight || canvas.clientHeight || 720, MAX_H);
-    if (canvas.width !== w || canvas.height !== h) {
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.min(rect.width || window.innerWidth || 1280, MAX_W);
+    const h = Math.min(rect.height || window.innerHeight || 720, MAX_H);
+    if (w > 0 && h > 0 && (canvas.width !== w || canvas.height !== h)) {
       canvas.width = w;
       canvas.height = h;
     }
   }
-  syncSize();
-  // Re-sync after layout settles
-  setTimeout(syncSize, 100);
+  // Sync after layout
+  requestAnimationFrame(() => { syncSize(); setTimeout(syncSize, 200); });
+  window.addEventListener('load', syncSize);
   window.addEventListener('resize', syncSize);
 
   const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
