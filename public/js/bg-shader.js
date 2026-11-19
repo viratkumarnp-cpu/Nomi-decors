@@ -14,13 +14,16 @@
     const rect = canvas.getBoundingClientRect();
     const w = Math.min(rect.width || window.innerWidth || 1280, MAX_W);
     const h = Math.min(rect.height || window.innerHeight || 720, MAX_H);
-    if (w > 0 && h > 0 && (canvas.width !== w || canvas.height !== h)) {
+    if (w > 0 && h > 0) {
       canvas.width = w;
       canvas.height = h;
     }
   }
-  // Sync after layout
-  requestAnimationFrame(() => { syncSize(); setTimeout(syncSize, 200); });
+  // Sync multiple times to ensure layout is ready
+  syncSize();
+  setTimeout(syncSize, 50);
+  setTimeout(syncSize, 250);
+  setTimeout(syncSize, 1000);
   window.addEventListener('load', syncSize);
   window.addEventListener('resize', syncSize);
 
