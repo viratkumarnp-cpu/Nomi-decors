@@ -111,7 +111,7 @@ input, textarea, select { font-family: inherit; }
 }
 .hero-art .poster {
   z-index: 1; padding: 6px; border-radius: 12px;
-  background: rgba(255,255,255,0.55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  background: transparent; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   border: 1px solid rgba(122,143,122,0.3); box-shadow: 0 4px 16px rgba(0,0,0,0.08);
 }
 .hero-art .poster { animation: floatPoster 5s ease-in-out infinite; }
