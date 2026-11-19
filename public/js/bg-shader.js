@@ -1,4 +1,5 @@
 (function() {
+  console.log('bg-shader.js running');
   // Respect reduced motion
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
