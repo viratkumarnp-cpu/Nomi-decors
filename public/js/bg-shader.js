@@ -14,6 +14,7 @@
     const rect = canvas.getBoundingClientRect();
     const w = Math.min(rect.width || window.innerWidth || 1280, MAX_W);
     const h = Math.min(rect.height || window.innerHeight || 720, MAX_H);
+    console.log('syncSize', rect.width, rect.height, window.innerWidth, window.innerHeight, '->', w, h);
     if (w > 0 && h > 0) {
       canvas.width = w;
       canvas.height = h;
