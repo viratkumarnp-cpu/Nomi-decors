@@ -10,14 +10,16 @@
   const MAX_H = 540;
 
   function syncSize() {
-    const w = Math.min(canvas.clientWidth || window.innerWidth, MAX_W);
-    const h = Math.min(canvas.clientHeight || window.innerHeight, MAX_H);
+    const w = Math.min(window.innerWidth || canvas.clientWidth || 1280, MAX_W);
+    const h = Math.min(window.innerHeight || canvas.clientHeight || 720, MAX_H);
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
       canvas.height = h;
     }
   }
   syncSize();
+  // Re-sync after layout settles
+  setTimeout(syncSize, 100);
   window.addEventListener('resize', syncSize);
 
   const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
