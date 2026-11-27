@@ -328,12 +328,8 @@ function generateMessage({ name, mobile, house, street, district, pincode, state
 }
 
 // Events
-function runInit() { setTimeout(init, 0); }
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', runInit);
-} else {
-  runInit();
-}
+// Run init immediately since script is at end of body
+setTimeout(init, 0);
 
 el('cartBtn').addEventListener('click', openCart);
 el('closeCart').addEventListener('click', closeCart);
