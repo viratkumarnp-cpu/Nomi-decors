@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#ffffff" />
   <link rel="icon" type="image/png" href="/favicon.png" />
-  <title>Nomi Decors — Give Your Walls a Little Personality</title>
+  <title>Steady Store — Give Your Walls a Little Personality</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet" />
@@ -16,7 +16,7 @@
   <header class="site-header">
     <div class="container header-inner">
       <a href="#home" class="brand glass-tab">
-        <img src="/logo.png" alt="Nomi Decors" class="brand-logo" />
+        <img src="/logo-steady.png" alt="Steady Store" class="brand-logo" />
       </a>
       <nav aria-label="Primary">
         <ul class="nav-links">
@@ -40,9 +40,9 @@
     <section class="hero">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <span class="hero-eyebrow">Nomi Decors</span>
-          <h1 class="hero-title">Give Your Walls a Little Personality.</h1>
-          <p class="hero-sub">Thoughtfully picked posters to make your space feel like yours.</p>
+          <span class="hero-eyebrow">Steady Store — Print on Demand</span>
+          <h1 class="hero-title">Wear Your Story. Print on Demand.</h1>
+          <p class="hero-sub">Custom POD apparel & decor, printed and fulfilled by Qikink, checked out securely through Shopify.</p>
           <div class="hero-cta">
             <a href="#shop" class="btn">Shop Now</a>
             <a href="#collections" class="btn btn-outline">Explore Collection</a>
@@ -62,8 +62,8 @@
         <div class="section-head" id="collections">
           <div>
             <span class="eyebrow">Catalogue</span>
-            <h2 class="section-title">Explore Our Collection</h2>
-            <p class="section-sub">Posters, thoughtfully picked.</p>
+            <h2 class="section-title">Shop POD Products</h2>
+            <p class="section-sub">Apparel & decor, printed on demand.</p>
           </div>
         </div>
         <div class="toolbar">
@@ -82,7 +82,7 @@
     <section class="section brand-section">
       <div class="container">
         <div class="brand-inner">
-          <h2>Nomi Decors</h2>
+          <h2>Steady Store</h2>
           <p>Stylish posters that make rooms feel personal and expressive. Each piece is chosen to bring character, calm and a touch of art into your everyday spaces — so your walls finally feel like yours.</p>
         </div>
       </div>
@@ -93,15 +93,15 @@
   <footer class="site-footer">
     <div class="container">
       <div class="footer-inner">
-        <img src="/logo.png" alt="Nomi Decors" class="footer-logo" />
+        <img src="/logo-steady.png" alt="Steady Store" class="footer-logo" />
         <div class="footer-links">
-          <a href="https://instagram.com/nomieditzz16101" target="_blank" rel="noopener" class="glass-tab">Instagram</a>
+          <a href="https://instagram.com/steadystore" target="_blank" rel="noopener" class="glass-tab">Instagram</a>
           <button type="button" class="copy-phone glass-tab" data-copy="+917041709631">+91 7041709631</button>
           <a href="#home" class="glass-tab">Home</a>
           <a href="#shop" class="glass-tab">Shop</a>
         </div>
       </div>
-      <div class="footer-copy">&copy; <span id="year"></span> Nomi Decors. All rights reserved.</div>
+      <div class="footer-copy">&copy; <span id="year"></span> Steady Store. All rights reserved.</div>
     </div>
   </footer>
 
@@ -146,6 +146,10 @@
           <div class="detail-price" id="detailPrice"></div>
           <p class="detail-desc" id="detailDesc"></p>
         </div>
+        <div class="action-row" style="margin-bottom:12px;">
+          <button class="btn btn-outline" id="detailShareBtn">Share</button>
+          <button class="btn btn-outline" id="detailCopyLinkBtn">Copy Link</button>
+        </div>
         <button class="btn btn-full" id="detailAddBtn">Add to Cart</button>
       </div>
     </div>
@@ -159,7 +163,7 @@
         <button class="close-btn" id="closeHowToOrder">&times;</button>
       </div>
       <div class="modal-body howto-body">
-        <p class="howto-intro">Ordering from Nomi Decors is simple — no online payment, no automatic orders. Just browse, enquire on Instagram, and we'll confirm your order.</p>
+        <p class="howto-intro">Ordering from Steady Store is simple — no online payment, no automatic orders. Just browse, enquire on Instagram, and we'll confirm your order.</p>
         <div class="howto-step">
           <div class="howto-num">01</div>
           <div class="howto-content">
@@ -203,7 +207,7 @@
           <div class="howto-num">06</div>
           <div class="howto-content">
             <h4>Send on Instagram DM</h4>
-            <p>Click <strong>Open Instagram DM</strong>, paste the message into our DM (@nomieditzz16101), and send. We'll confirm availability and delivery.</p>
+            <p>Click <strong>Open Instagram DM</strong>, paste the message into our DM (@steadystore), and send. We'll confirm availability and delivery.</p>
           </div>
         </div>
         <div class="howto-note">
@@ -257,7 +261,7 @@
             <label>Pin Code</label>
             <input type="text" name="pincode" required pattern="[0-9]{6}" maxlength="6" />
           </div>
-          <button type="submit" class="btn btn-full">Generate Order Message</button>
+          <button type="submit" class="btn btn-full">Proceed to Shopify Checkout</button>
         </form>
         <div id="orderResult" style="display:none; margin-top:20px;">
           <label class="form-group" style="display:block; margin-bottom:8px;">Order Message</label>
@@ -276,24 +280,6 @@
   <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
   <div class="toast" id="toast">Copied!</div>
   <canvas id="bgCanvas" aria-hidden="true"></canvas>
-  <!-- Product detail modal -->
-  <div class="modal-overlay" id="detailModal">
-    <div class="modal" style="max-width:720px;">
-      <div class="modal-head">
-        <h3 id="detailName">Product</h3>
-        <button class="close-btn" id="closeDetail">&times;</button>
-      </div>
-      <div class="modal-body">
-        <div id="detailGallery" style="display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;margin-bottom:16px;"></div>
-        <div class="product-cat" id="detailCat" style="margin-bottom:6px;"></div>
-        <div class="product-price" id="detailPrice" style="font-size:20px;margin-bottom:12px;"></div>
-        <p id="detailDesc" style="color:var(--text-muted);line-height:1.7;margin:0 0 12px;"></p>
-        <div style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">Stock: <span id="detailStock"></span></div>
-        <button class="btn btn-full" id="detailAddBtn">Add to Cart</button>
-      </div>
-    </div>
-  </div>
-
   <script src="js/main.js"></script>
   <script src="js/bg-shader.js"></script>
   <script type="text/javascript">
@@ -319,3 +305,4 @@
   <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 </body>
 </html>
+

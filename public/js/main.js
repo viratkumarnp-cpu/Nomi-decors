@@ -65,13 +65,12 @@ function imgUrl(src) {
 
 async function init() {
   try {
-    const [pRes, cRes, cfgRes] = await Promise.all([
-      fetch(API + '/api/products'),
-      fetch(API + '/api/products/categories'),
+    const [pRes, cfgRes] = await Promise.all([
+      fetch(API + '/api/shopify/products'),
       fetch(API + '/api/config')
     ]);
     products = await pRes.json();
-    categories = await cRes.json();
+    categories = [...new Set(products.map(p => p.category).filter(Boolean))];
     const cfg = await cfgRes.json();
     instagramUsername = cfg.instagramUsername || instagramUsername;
   } catch (e) {
@@ -151,14 +150,14 @@ function attachCardEvents(root) {
   root.querySelectorAll('[data-add]').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
-      addToCart(Number(btn.dataset.add));
+      addToCart(btn.dataset.add);
     });
   });
   root.querySelectorAll('.product-card').forEach(card => {
     card.style.cursor = 'pointer';
     card.addEventListener('click', (e) => {
       if (e.target.closest('[data-add]')) return;
-      openDetail(Number(card.dataset.id));
+      openDetail(card.dataset.id);
     });
   });
 }
@@ -214,9 +213,10 @@ function escapeHtml(s) {
 function addToCart(id) {
   const p = products.find(x => x.id === id);
   if (!p) return;
+  const variantId = (p.variants && p.variants[0]) ? p.variants[0].id : null;
   const existing = cart.find(x => x.id === id);
   if (existing) existing.qty += 1;
-  else cart.push({ id: p.id, name: p.name, price: p.price, image: p.image, qty: 1 });
+  else cart.push({ id: p.id, variantId, name: p.name, price: p.price, image: p.image, qty: 1 });
   saveCart();
   updateCartUI();
   openCart();
@@ -253,9 +253,9 @@ function renderCartItems() {
       </div>
     </div>
   `).join('');
-  wrap.querySelectorAll('[data-inc]').forEach(b => b.addEventListener('click', () => changeQty(Number(b.dataset.inc), 1)));
-  wrap.querySelectorAll('[data-dec]').forEach(b => b.addEventListener('click', () => changeQty(Number(b.dataset.dec), -1)));
-  wrap.querySelectorAll('[data-rem]').forEach(b => b.addEventListener('click', () => removeItem(Number(b.dataset.rem))));
+  wrap.querySelectorAll('[data-inc]').forEach(b => b.addEventListener('click', () => changeQty(b.dataset.inc, 1)));
+  wrap.querySelectorAll('[data-dec]').forEach(b => b.addEventListener('click', () => changeQty(b.dataset.dec, -1)));
+  wrap.querySelectorAll('[data-rem]').forEach(b => b.addEventListener('click', () => removeItem(b.dataset.rem)));
   const subtotal = cart.reduce((a, b) => a + b.price * b.qty, 0);
   const method = (el('paymentMethod') && el('paymentMethod').value) || 'cod';
   const codCharge = method === 'cod' ? 30 : 0;
@@ -361,13 +361,41 @@ el('closeHowToOrder').addEventListener('click', () => el('howToOrderModal').clas
 el('detailAddBtn').addEventListener('click', () => {
   if (currentDetailId) { addToCart(currentDetailId); closeDetail(); }
 });
+el('detailShareBtn').addEventListener('click', async () => {
+  const p = products.find(x => x.id === currentDetailId);
+  if (!p) return;
+  const url = window.location.origin + (window.location.pathname || '/');
+  const text = `Check out: ${p.name} - ${money(p.price)} on Nomi Decors`;
+  if (navigator.share) {
+    try { await navigator.share({ title: p.name, text, url }); showToast('Shared!'); return; } catch (e) {}
+  }
+  // fallback: copy link
+  try { await navigator.clipboard.writeText(url + ' #product-' + p.id); showToast('Link Copied!'); }
+  catch { showToast('Share not supported'); }
+});
+el('detailCopyLinkBtn').addEventListener('click', async () => {
+  const p = products.find(x => x.id === currentDetailId);
+  if (!p) return;
+  const url = window.location.origin + (window.location.pathname || '/') + '#product-' + p.id;
+  let ok = false;
+  try { await navigator.clipboard.writeText(url); ok = true; }
+  catch {
+    const tmp = document.createElement('textarea');
+    tmp.value = url; tmp.style.position = 'fixed'; tmp.style.top = '-9999px';
+    document.body.appendChild(tmp); tmp.select();
+    try { document.execCommand('copy'); ok = true; } catch (e) {}
+    tmp.remove();
+  }
+  if (ok) showToast('Link Copied!');
+  else showToast('Copy failed');
+});
 
 el('searchInput').addEventListener('input', (e) => {
   const active = document.querySelector('.chip.active');
   renderProducts(active ? active.dataset.cat : 'All', e.target.value.trim());
 });
 
-el('checkoutForm').addEventListener('submit', (e) => {
+el('checkoutForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const fd = new FormData(e.target);
   const data = {
@@ -380,10 +408,20 @@ el('checkoutForm').addEventListener('submit', (e) => {
     state: fd.get('state').trim()
   };
   if (!data.name || !data.mobile || !data.house || !data.street || !data.district || !data.pincode || !data.state) return;
-  const msg = generateMessage(data);
-  el('orderMsg').value = msg;
-  el('checkoutForm').style.display = 'none';
-  el('orderResult').style.display = 'block';
+  const lines = cart.filter(i => i.variantId).map(i => ({ variantId: i.variantId, quantity: i.qty }));
+  if (!lines.length) { alert('No purchasable items in cart.'); return; }
+  try {
+    const r = await fetch(API + '/api/shopify/cart/checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lines })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Checkout failed');
+    window.location.href = d.checkoutUrl;
+  } catch (err) {
+    alert(err.message || 'Checkout failed');
+  }
 });
 
 function showToast(msg) {

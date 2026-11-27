@@ -32,6 +32,7 @@ app.get('/api/config', (_req, res) => {
 
 // Routes
 app.use('/api/products', require('./routes/products'));
+app.use('/api/shopify', require('./routes/shopify'));
 app.use('/api/admin', require('./routes/admin'));
 
 // Admin panel page
@@ -79,7 +80,7 @@ module.exports = async (req, res) => {
 if (require.main === module) {
   ready.then(() => {
     app.listen(PORT, () => {
-      console.log(`Nomi Decors running at http://localhost:${PORT}`);
+      console.log(`Steady Store running at http://localhost:${PORT}`);
     });
   }).catch(e => { console.error('Startup error:', e); process.exit(1); });
 }
