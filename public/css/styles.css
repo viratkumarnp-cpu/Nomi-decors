@@ -71,6 +71,11 @@ input, textarea, select { font-family: inherit; }
 /* Hero */
 .hero { padding: 80px 0 60px; background: transparent; }
 .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+@media (max-width: 768px) {
+  .hero { padding: 48px 0 40px; }
+  .hero-grid { grid-template-columns: 1fr; gap: 32px; }
+  .hero-art { max-width: 420px; margin: 0 auto; }
+}
 .hero-eyebrow { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); display: block; margin-bottom: 24px; }
 .hero-title {
   font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(40px, 5vw, 64px);
