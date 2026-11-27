@@ -70,12 +70,19 @@ async function init() {
       fetch(API + '/api/products/categories'),
       fetch(API + '/api/config')
     ]);
-    products = await pRes.json();
-    categories = await cRes.json();
-    const cfg = await cfgRes.json();
+    console.log('statuses', pRes.status, cRes.status, cfgRes.status);
+    const pText = await pRes.text();
+    const cText = await cRes.text();
+    const cfgText = await cfgRes.text();
+    console.log('pText', pText.slice(0,60));
+    console.log('cText', cText.slice(0,60));
+    console.log('cfgText', cfgText.slice(0,60));
+    products = JSON.parse(pText);
+    categories = JSON.parse(cText);
+    const cfg = JSON.parse(cfgText);
     instagramUsername = cfg.instagramUsername || instagramUsername;
   } catch (e) {
-    console.error(e);
+    console.error('init error:', e);
   }
   renderChips();
   renderProducts();
