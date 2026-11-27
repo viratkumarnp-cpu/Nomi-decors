@@ -65,12 +65,13 @@ function imgUrl(src) {
 
 async function init() {
   try {
-    const [pRes, cfgRes] = await Promise.all([
-      fetch(API + '/api/shopify/products'),
+    const [pRes, cRes, cfgRes] = await Promise.all([
+      fetch(API + '/api/products'),
+      fetch(API + '/api/products/categories'),
       fetch(API + '/api/config')
     ]);
     products = await pRes.json();
-    categories = [...new Set(products.map(p => p.category).filter(Boolean))];
+    categories = await cRes.json();
     const cfg = await cfgRes.json();
     instagramUsername = cfg.instagramUsername || instagramUsername;
   } catch (e) {
