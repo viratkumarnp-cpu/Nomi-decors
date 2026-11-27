@@ -32,7 +32,6 @@ app.get('/api/config', (_req, res) => {
 
 // Routes
 app.use('/api/products', require('./routes/products'));
-app.use('/api/shopify', require('./routes/shopify'));
 app.use('/api/admin', require('./routes/admin'));
 
 // Admin panel page
