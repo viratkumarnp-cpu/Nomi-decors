@@ -38,11 +38,12 @@ app.use('/api/admin', require('./routes/admin'));
 app.get('/adminpanel', (_req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'adminpanel', 'index.html'));
 });
-app.get('/adminpanel/{*path}', (_req, res) => {
+app.get('/adminpanel/*', (_req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'adminpanel', 'index.html'));
 });
 
-app.get('/', (_req, res) => {
+// Catch-all for SPA to handle /product/ID
+app.get('*', (_req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 

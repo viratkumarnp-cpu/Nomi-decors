@@ -79,6 +79,19 @@ async function init() {
   }
   renderChips();
   renderProducts();
+
+  // Handle direct product link: /product/ID
+  const pathParts = window.location.pathname.split('/');
+  if (pathParts.includes('product') && pathParts.length > 2) {
+    const id = parseInt(pathParts[pathParts.indexOf('product') + 1]);
+    if (id) {
+        const product = products.find(x => x.id === id);
+        if (product) {
+          setTimeout(() => openDetail(String(id)), 0);
+        }
+    }
+  }
+
   updateCartUI();
   observeReveals();
   el('year').textContent = new Date().getFullYear();
@@ -153,16 +166,16 @@ function cardHtml(p) {
 async function shareProduct(id) {
   const p = products.find(x => x.id === id);
   if (!p) return;
-  const url = window.location.origin + (window.location.pathname || '/');
+  const url = window.location.origin + '/product/' + id;
   const text = `Check out: ${p.name} - ${money(p.price)} on Nomi Decors`;
   if (navigator.share) {
     try { await navigator.share({ title: p.name, text, url }); showToast('Shared!'); return; } catch (e) {}
   }
   let ok = false;
-  try { await navigator.clipboard.writeText(text + ' ' + url); ok = true; }
+  try { await navigator.clipboard.writeText(url); ok = true; }
   catch {
     const tmp = document.createElement('textarea');
-    tmp.value = text + ' ' + url; tmp.style.position = 'fixed'; tmp.style.top = '-9999px';
+    tmp.value = url; tmp.style.position = 'fixed'; tmp.style.top = '-9999px';
     document.body.appendChild(tmp); tmp.select();
     try { document.execCommand('copy'); ok = true; } catch (e) {}
     tmp.remove();
@@ -187,17 +200,18 @@ function attachCardEvents(root) {
   root.querySelectorAll('.product-card').forEach(card => {
     card.style.cursor = 'pointer';
     card.addEventListener('click', (e) => {
-      if (e.target.closest('[data-add]')) return;
+      if (e.target.closest('[data-add]'), e.target.closest('[data-share]')) return;
       openDetail(card.dataset.id);
     });
   });
 }
 
 let currentDetailId = null;
-function openDetail(id) {
-  const p = products.find(x => x.id === id);
+function openDetail(id, skipPush = false) {
+  const p = products.find(x => String(x.id) === String(id));
   if (!p) return;
   currentDetailId = id;
+  if (!skipPush) history.pushState({ productId: id }, '', `/product/${id}`);
   el('detailName').textContent = p.name;
   el('detailCat').textContent = p.category;
   el('detailPrice').textContent = money(p.price);
@@ -207,7 +221,11 @@ function openDetail(id) {
   gal.innerHTML = imgs.map(src => `<img src="${imgUrl(src)}" alt="${escapeHtml(p.name)}" />`).join('');
   el('detailModal').classList.add('open');
 }
-function closeDetail() { el('detailModal').classList.remove('open'); currentDetailId = null; }
+function closeDetail(skipPush = false) {
+  el('detailModal').classList.remove('open');
+  currentDetailId = null;
+  if (!skipPush && window.location.pathname !== '/') history.pushState({}, '', '/');
+}
 
 const revealObserver = ('IntersectionObserver' in window) ? new IntersectionObserver((entries) => {
   entries.forEach(e => {
@@ -374,7 +392,7 @@ if (clearCartBtn) clearCartBtn.addEventListener('click', () => {
   updateCartUI();
 });
 el('closeCheckout').addEventListener('click', closeCheckout);
-el('closeDetail').addEventListener('click', closeDetail);
+el('closeDetail').addEventListener('click', () => closeDetail(true));
 el('howToOrderBtn').addEventListener('click', () => el('howToOrderModal').classList.add('open'));
 el('closeHowToOrder').addEventListener('click', () => el('howToOrderModal').classList.remove('open'));
 // Close modals on outside click
@@ -386,24 +404,24 @@ el('closeHowToOrder').addEventListener('click', () => el('howToOrderModal').clas
   });
 });
 el('detailAddBtn').addEventListener('click', () => {
-  if (currentDetailId) { addToCart(currentDetailId); closeDetail(); }
+  if (currentDetailId) { addToCart(currentDetailId); closeDetail(false); }
 });
 el('detailShareBtn').addEventListener('click', async () => {
   const p = products.find(x => x.id === currentDetailId);
   if (!p) return;
-  const url = window.location.origin + (window.location.pathname || '/');
+  const url = window.location.origin + '/product/' + p.id;
   const text = `Check out: ${p.name} - ${money(p.price)} on Nomi Decors`;
   if (navigator.share) {
     try { await navigator.share({ title: p.name, text, url }); showToast('Shared!'); return; } catch (e) {}
   }
   // fallback: copy link
-  try { await navigator.clipboard.writeText(url + ' #product-' + p.id); showToast('Link Copied!'); }
+  try { await navigator.clipboard.writeText(url); showToast('Link Copied!'); }
   catch { showToast('Share not supported'); }
 });
 el('detailCopyLinkBtn').addEventListener('click', async () => {
   const p = products.find(x => x.id === currentDetailId);
   if (!p) return;
-  const url = window.location.origin + (window.location.pathname || '/') + '#product-' + p.id;
+  const url = window.location.origin + '/product/' + p.id;
   let ok = false;
   try { await navigator.clipboard.writeText(url); ok = true; }
   catch {
