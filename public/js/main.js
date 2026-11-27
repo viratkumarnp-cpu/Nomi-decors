@@ -134,6 +134,9 @@ function cardHtml(p) {
   return `
     <article class="product-card" data-id="${p.id}">
       <div class="product-media">
+        <button class="share-btn" data-share="${p.id}" aria-label="Share product" title="Share">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+        </button>
         <img src="${img}" alt="${escapeHtml(p.name)}" loading="lazy" />
       </div>
       <div class="product-body">
@@ -147,11 +150,38 @@ function cardHtml(p) {
     </article>`;
 }
 
+async function shareProduct(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  const url = window.location.origin + (window.location.pathname || '/');
+  const text = `Check out: ${p.name} - ${money(p.price)} on Nomi Decors`;
+  if (navigator.share) {
+    try { await navigator.share({ title: p.name, text, url }); showToast('Shared!'); return; } catch (e) {}
+  }
+  let ok = false;
+  try { await navigator.clipboard.writeText(text + ' ' + url); ok = true; }
+  catch {
+    const tmp = document.createElement('textarea');
+    tmp.value = text + ' ' + url; tmp.style.position = 'fixed'; tmp.style.top = '-9999px';
+    document.body.appendChild(tmp); tmp.select();
+    try { document.execCommand('copy'); ok = true; } catch (e) {}
+    tmp.remove();
+  }
+  if (ok) showToast('Link Copied!');
+  else showToast('Share not supported');
+}
+
 function attachCardEvents(root) {
   root.querySelectorAll('[data-add]').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
-      addToCart(btn.dataset.add);
+      addToCart(Number(btn.dataset.add));
+    });
+  });
+  root.querySelectorAll('[data-share]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      shareProduct(Number(btn.dataset.share));
     });
   });
   root.querySelectorAll('.product-card').forEach(card => {
