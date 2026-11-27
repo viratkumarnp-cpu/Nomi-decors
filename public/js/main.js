@@ -329,7 +329,7 @@ function generateMessage({ name, mobile, house, street, district, pincode, state
 
 // Events
 // Run init immediately since script is at end of body
-setTimeout(init, 0);
+init();
 
 el('cartBtn').addEventListener('click', openCart);
 el('closeCart').addEventListener('click', closeCart);
