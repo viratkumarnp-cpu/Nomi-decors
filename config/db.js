@@ -115,16 +115,6 @@ async function initSchema() {
   }
 }
 
-async function initSchema() {
-  const stmts = [
-    `CREATE TABLE IF NOT EXISTS admins (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
-    `CREATE TABLE IF NOT EXISTS products (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, description TEXT DEFAULT '', price REAL NOT NULL, category TEXT DEFAULT 'General', image TEXT DEFAULT '', images TEXT DEFAULT '[]', stock INTEGER NOT NULL DEFAULT 0, featured INTEGER NOT NULL DEFAULT 0, visible INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT NOT NULL DEFAULT (datetime('now')))`
-  ];
-  for (const s of stmts) {
-    await execute(s, []);
-  }
-}
-
 async function all(sql, args = []) {
   const res = await execute(sql, args);
   return res.rows;
